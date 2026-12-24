@@ -81,7 +81,7 @@
     return [
       `${guest.prefix || "Trân trọng kính mời"} ${guest.name},`,
       ``,
-      `Vợ chồng em (Anh Phú & Thảo Nguyên) xin gửi tấm thiệp cưới online và trân trọng kính mời ${guest.name} đến chung vui Lễ Thành Hôn & Tiệc Cưới vào Chủ Nhật, ngày 17/01/2027 (09:00 làm lễ, 11:00 đón khách tại Tư gia, thôn Tà Mon, xã Tân Lập, Lâm Đồng).`,
+      `Vợ chồng em (Anh Phú & Thảo Nguyên) xin gửi tấm thiệp cưới online và trân trọng kính mời ${guest.name} đến chung vui Lễ Tân Hôn & Tiệc Cưới vào Chủ Nhật, ngày 17/01/2027 (09:00 làm lễ, 11:00 đón khách tại Tư gia, thôn Tà Mon, xã Tân Lập, Lâm Đồng).`,
       ``,
       `Xem thiệp mời & bản đồ chỉ đường tại đây ạ:`,
       link,

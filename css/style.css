@@ -169,13 +169,13 @@ button {
   will-change: transform;
 }
 
-/* Particle Canvas */
+/* Particle Canvas (Snowfall on Groom Card / Sakura Blossoms & Leaves on Bride Card) */
 #petal-canvas {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 5;
-  opacity: 0.68;
+  z-index: 25;
+  opacity: 0.94;
 }
 
 /* Main Centered Editorial Column */

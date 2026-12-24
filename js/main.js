@@ -196,8 +196,10 @@
           // Automatic fallback to Đức Phúc x 911 — Em Đồng Ý (I Do) if primary track fails
           if (!usedFallbackVideo && CFG.music.fallbackYoutubeId && ytPlayer) {
             usedFallbackVideo = true;
-            activeStartSeconds = Number(CFG.music.fallbackStartSeconds ?? 11);
-            if (musicTitle) musicTitle.textContent = "Em Đồng Ý (I Do)";
+            activeStartSeconds = Number(CFG.music.fallbackStartSeconds ?? 1);
+            if (musicTitle && CFG.music.fallbackTitle) {
+              musicTitle.textContent = CFG.music.fallbackTitle;
+            }
             try {
               ytPlayer.loadVideoById({
                 videoId: CFG.music.fallbackYoutubeId,
@@ -486,8 +488,8 @@
         "BEGIN:VEVENT",
         `DTSTART:${ev.icsStartUTC || "20270117T020000Z"}`,
         `DTEND:${ev.icsEndUTC || "20270117T070000Z"}`,
-        `SUMMARY:${ev.icsSummary || "Lễ Thành Hôn & Tiệc Cưới — Anh Phú & Thảo Nguyên"}`,
-        `DESCRIPTION:${ev.icsDescription || "09:00 Lễ Thành Hôn | 11:00 Đón khách & Tiệc cưới tại Tư gia. Google Maps: https://maps.app.goo.gl/j5jzBXPAFWyhd1ZU7"}`,
+        `SUMMARY:${ev.icsSummary || "Lễ Tân Hôn & Tiệc Cưới — Anh Phú & Thảo Nguyên"}`,
+        `DESCRIPTION:${ev.icsDescription || "09:00 Lễ Tân Hôn | 11:00 Đón khách & Tiệc cưới tại Tư gia. Google Maps: https://maps.app.goo.gl/j5jzBXPAFWyhd1ZU7"}`,
         `LOCATION:${ev.venueAddress}`,
         "END:VEVENT",
         "END:VCALENDAR"
@@ -945,7 +947,9 @@
   }
 
   /* ------------------------------------------------------------------------
-     13. FLOATING GOLDEN SHIMMER CANVAS
+     13. RICH ATMOSPHERIC PARTICLES:
+     - Groom Card (Crimson Luxury): Abundant drifting winter snowflakes + soft snow bokeh
+     - Bride Card (Pastel Pink): Abundant falling cherry blossoms, petals & spring leaves
      ------------------------------------------------------------------------ */
   function initGoldenShimmer() {
     const canvas = document.getElementById("petal-canvas");
@@ -955,49 +959,187 @@
     let w = (canvas.width = window.innerWidth);
     let h = (canvas.height = window.innerHeight);
 
-    const particles = Array.from({ length: IS_PASTEL ? 24 : 30 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: IS_PASTEL ? Math.random() * 4.5 + 2.5 : Math.random() * 2.2 + 0.9,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: Math.random() * 0.52 + 0.22,
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.02,
-      alpha: Math.random() * 0.45 + 0.22
-    }));
-
     window.addEventListener("resize", () => {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
     });
 
+    function drawSnowflakeCrystal(x, y, r, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = `rgba(255, 250, 244, ${alpha})`;
+      ctx.lineWidth = Math.max(0.8, r * 0.16);
+      ctx.lineCap = "round";
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -r);
+        ctx.moveTo(0, -r * 0.56);
+        ctx.lineTo(r * 0.28, -r * 0.8);
+        ctx.moveTo(0, -r * 0.56);
+        ctx.lineTo(-r * 0.28, -r * 0.8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSakuraFlower(x, y, r, rot, alpha, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      for (let i = 0; i < 5; i++) {
+        ctx.rotate((Math.PI * 2) / 5);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-r * 0.45, -r * 0.42, -r * 0.4, -r * 1.05, 0, -r * 0.85);
+        ctx.bezierCurveTo(r * 0.4, -r * 1.05, r * 0.45, -r * 0.42, 0, 0);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#d96c87";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSakuraPetal(x, y, r, rot, flip, alpha, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(flip)));
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.85);
+      ctx.bezierCurveTo(-r * 0.72, r * 0.25, -r * 0.62, -r * 0.85, 0, -r * 0.62);
+      ctx.bezierCurveTo(r * 0.62, -r * 0.85, r * 0.72, r * 0.25, 0, r * 0.85);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSpringLeaf(x, y, r, rot, flip, alpha, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(flip)));
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(-r, 0);
+      ctx.quadraticCurveTo(0, -r * 0.62, r, 0);
+      ctx.quadraticCurveTo(0, r * 0.62, -r, 0);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.85, 0);
+      ctx.lineTo(r * 0.85, 0);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const sakuraColors = ["#f9c6d6", "#f2a6be", "#fbd9e4", "#ea8da9", "#ffe5ee"];
+    const leafColors = ["#98ba95", "#7ea97e", "#b2cca8", "#8eb393"];
+
+    const count = IS_PASTEL ? 86 : 92;
+    const particles = Array.from({ length: count }, (_, idx) => {
+      // Bias ~62% of particles slightly toward the outer margins on wide screens so the surroundings feel rich & magical
+      const placeInMargin = w > 680 && idx % 5 !== 0;
+      let startX = Math.random() * w;
+      if (placeInMargin) {
+        const marginW = Math.max(40, (w - 620) / 2);
+        startX = Math.random() < 0.5 ? Math.random() * (marginW + 50) : w - Math.random() * (marginW + 50);
+      }
+
+      if (IS_PASTEL) {
+        const roll = Math.random();
+        const kind = roll < 0.28 ? "flower" : roll < 0.74 ? "petal" : "leaf";
+        return {
+          kind,
+          x: startX,
+          y: Math.random() * h,
+          r: kind === "flower" ? Math.random() * 5.5 + 5.5 : kind === "leaf" ? Math.random() * 5 + 5.5 : Math.random() * 4.2 + 4.2,
+          vy: Math.random() * 0.85 + 0.42,
+          vx: (Math.random() - 0.35) * 0.55,
+          swayAmp: Math.random() * 0.75 + 0.3,
+          swaySpeed: Math.random() * 0.02 + 0.01,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.028,
+          flip: Math.random() * Math.PI * 2,
+          vflip: Math.random() * 0.035 + 0.015,
+          alpha: Math.random() * 0.38 + 0.42,
+          color: kind === "leaf"
+            ? leafColors[Math.floor(Math.random() * leafColors.length)]
+            : sakuraColors[Math.floor(Math.random() * sakuraColors.length)]
+        };
+      } else {
+        const isCrystal = Math.random() < 0.32;
+        return {
+          kind: isCrystal ? "crystal" : "flake",
+          x: startX,
+          y: Math.random() * h,
+          r: isCrystal ? Math.random() * 4.5 + 4.2 : Math.random() * 3.1 + 1.2,
+          vy: Math.random() * 0.95 + 0.38,
+          vx: (Math.random() - 0.5) * 0.35,
+          swayAmp: Math.random() * 0.65 + 0.25,
+          swaySpeed: Math.random() * 0.018 + 0.008,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.018,
+          alpha: isCrystal ? Math.random() * 0.36 + 0.38 : Math.random() * 0.48 + 0.32,
+          warm: Math.random() < 0.25
+        };
+      }
+    });
+
+    let frameTick = 0;
     function tick() {
+      frameTick++;
       ctx.clearRect(0, 0, w, h);
+
       particles.forEach((p) => {
-        p.x += p.vx;
         p.y += p.vy;
+        p.x += p.vx + Math.sin(frameTick * p.swaySpeed + p.phase) * p.swayAmp;
         p.rot += p.vrot;
-        if (p.y > h + 14) {
-          p.y = -14;
+        if (p.vflip) p.flip += p.vflip;
+
+        if (p.y > h + 20) {
+          p.y = -20;
           p.x = Math.random() * w;
         }
-        if (p.x < -14) p.x = w + 14;
-        if (p.x > w + 14) p.x = -14;
+        if (p.x < -24) p.x = w + 24;
+        if (p.x > w + 24) p.x = -24;
 
         if (IS_PASTEL) {
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(224, 146, 168, ${p.alpha})`;
-          ctx.fill();
-          ctx.restore();
+          if (p.kind === "flower") {
+            drawSakuraFlower(p.x, p.y, p.r, p.rot, p.alpha, p.color);
+          } else if (p.kind === "leaf") {
+            drawSpringLeaf(p.x, p.y, p.r, p.rot, p.flip, p.alpha, p.color);
+          } else {
+            drawSakuraPetal(p.x, p.y, p.r, p.rot, p.flip, p.alpha, p.color);
+          }
         } else {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(245, 216, 161, ${p.alpha})`;
-          ctx.fill();
+          if (p.kind === "crystal") {
+            drawSnowflakeCrystal(p.x, p.y, p.r, p.rot, p.alpha);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 1.4);
+            if (p.warm) {
+              grad.addColorStop(0, `rgba(255, 240, 206, ${p.alpha})`);
+              grad.addColorStop(1, "rgba(255, 240, 206, 0)");
+            } else {
+              grad.addColorStop(0, `rgba(255, 255, 255, ${p.alpha})`);
+              grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            }
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
         }
       });
       requestAnimationFrame(tick);

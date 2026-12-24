@@ -46,7 +46,12 @@ window.WEDDING_CONFIG = {
     venueAddress: "Số 310, đường số 10, thôn Tà Mon, xã Tân Lập, Tỉnh Lâm Đồng",
     mapsUrl: "https://maps.app.goo.gl/j5jzBXPAFWyhd1ZU7",
     lat: 10.855476,
-    lng: 107.806216
+    lng: 107.806216,
+    icsStartUTC: "20270117T020000Z",
+    icsEndUTC: "20270117T070000Z",
+    icsSummary: "Lễ Tân Hôn & Tiệc Cưới — Anh Phú & Thảo Nguyên",
+    icsDescription: "09:00 Lễ Tân Hôn | 11:00 Đón khách & Tiệc cưới tại Tư gia. Google Maps: https://maps.app.goo.gl/j5jzBXPAFWyhd1ZU7",
+    icsFilename: "Le-Tan-Hon-Anh-Phu-Thao-Nguyen-17-01-2027.ics"
   },
 
   bank: {
@@ -57,16 +62,14 @@ window.WEDDING_CONFIG = {
   },
 
   music: {
-    // Nếu bạn chép file MP3 vào assets/music/i-do.mp3, hãy điền "assets/music/i-do.mp3" vào dòng dưới đây:
+    // Nếu bạn chép file MP3 vào assets/music/vay-cuoi.mp3, hãy điền đường dẫn vào dòng dưới đây:
     localMp3: "",
-    // Phát nhạc chính thức từ YouTube (đệm sẵn & bắt đầu ngay khúc nhạc dạo, không có khoảng lặng):
-    // "gBQSL84bKYw" = 911 - I Do (Official) — nhạc dạo bắt đầu ngay giây thứ 2
-    // "IOe0tNoUGv8" = Đức Phúc x 911 - Em Đồng Ý (I Do) — dự phòng tự động nếu video chính bị chặn vùng
-    youtubeVideoId: "gBQSL84bKYw",
-    startSeconds: 2,
-    fallbackYoutubeId: "IOe0tNoUGv8",
-    fallbackStartSeconds: 11,
-    songTitle: "I Do — 911"
+    // Phát nhạc chính thức từ YouTube: ERIK x Kai Đinh — Váy Cưới
+    youtubeVideoId: "hSxQln8dIQQ",
+    startSeconds: 1,
+    fallbackYoutubeId: "Y5VoCfbB6As",
+    fallbackStartSeconds: 1,
+    songTitle: "Váy Cưới — ERIK"
   },
 
   loveStory: [
