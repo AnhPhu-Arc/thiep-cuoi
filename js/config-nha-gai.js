@@ -64,11 +64,12 @@ window.WEDDING_CONFIG = {
 
   music: {
     localMp3: "",
-    youtubeVideoId: "gBQSL84bKYw",
-    startSeconds: 2,
+    // Em Đồng Ý (I Do) — Đức Phúc x 911 (bản audio sạch vào ngay nhạc dạo, dự phòng Official MV)
+    youtubeVideoId: "E2pAEJ4cVoI",
+    startSeconds: 1,
     fallbackYoutubeId: "IOe0tNoUGv8",
-    fallbackStartSeconds: 11,
-    songTitle: "I Do — 911"
+    fallbackStartSeconds: 12,
+    songTitle: "Em Đồng Ý (I Do) — Đức Phúc x 911"
   },
 
   loveStory: [
