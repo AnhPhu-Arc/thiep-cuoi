@@ -290,22 +290,28 @@
   });
 
   /* ------------------------------------------------------------------------
-     4. OPENING CURTAIN & CINEMATIC AUTO-SCROLL
-     Starts gliding smoothly down after opening card; pauses immediately
-     whenever the guest scrolls, touches, or interacts with any control.
+     4. OPENING CURTAIN & SMART PAUSE-AND-RESUME AUTO-SCROLL
+     Glides smoothly down after opening card; pauses while guest scrolls
+     manually, views a modal, or types in RSVP, then automatically resumes
+     smoothly from the guest's new position!
      ------------------------------------------------------------------------ */
   const curtain = document.getElementById("opening-curtain");
   const openCardBtn = document.getElementById("btn-open-card");
 
-  let autoScrollActive = false;
+  let autoScrollEnabled = false;
+  let autoScrollRunning = false;
   let autoScrollRaf = null;
-  let autoScrollStartTimer = null;
+  let autoScrollResumeTimer = null;
   let autoScrollY = 0;
   let autoScrollLastTs = 0;
 
-  function stopAutoScroll() {
-    autoScrollActive = false;
-    clearTimeout(autoScrollStartTimer);
+  function isTypingInForm() {
+    const tag = document.activeElement?.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  }
+
+  function pauseAutoScrollLoop() {
+    autoScrollRunning = false;
     document.documentElement.style.scrollBehavior = "";
     if (autoScrollRaf) {
       cancelAnimationFrame(autoScrollRaf);
@@ -313,56 +319,92 @@
     }
   }
 
-  function startAutoScroll() {
+  function runAutoScrollLoop() {
+    if (!autoScrollEnabled || autoScrollRunning) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    stopAutoScroll();
-    autoScrollStartTimer = setTimeout(() => {
-      if (document.body.classList.contains("modal-locked")) return;
-      autoScrollActive = true;
-      autoScrollY = window.scrollY || window.pageYOffset || 0;
-      autoScrollLastTs = 0;
-      document.documentElement.style.scrollBehavior = "auto";
+    if (document.body.classList.contains("modal-locked") || isTypingInForm()) return;
 
-      const speedPxPerSec = 48; // Gentle, romantic reading pace
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const currentY = window.scrollY || window.pageYOffset || 0;
+    if (currentY >= maxScroll - 2) return;
 
-      function step(ts) {
-        if (!autoScrollActive) return;
-        if (document.body.classList.contains("modal-locked")) {
-          stopAutoScroll();
-          return;
-        }
-        if (!autoScrollLastTs) autoScrollLastTs = ts;
-        const dt = Math.min((ts - autoScrollLastTs) / 1000, 0.05);
-        autoScrollLastTs = ts;
+    autoScrollRunning = true;
+    autoScrollY = currentY;
+    autoScrollLastTs = 0;
+    document.documentElement.style.scrollBehavior = "auto";
 
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        if (autoScrollY >= maxScroll - 2) {
-          stopAutoScroll();
-          return;
-        }
+    const speedPxPerSec = 48; // Gentle, romantic reading pace
 
-        autoScrollY = Math.min(maxScroll, autoScrollY + speedPxPerSec * dt);
-        window.scrollTo(0, autoScrollY);
-        autoScrollRaf = requestAnimationFrame(step);
+    function step(ts) {
+      if (!autoScrollRunning || !autoScrollEnabled) return;
+      if (document.body.classList.contains("modal-locked") || isTypingInForm()) {
+        pauseAutoScrollLoop();
+        return;
+      }
+      if (!autoScrollLastTs) autoScrollLastTs = ts;
+      const dt = Math.min((ts - autoScrollLastTs) / 1000, 0.05);
+      autoScrollLastTs = ts;
+
+      const maxY = document.documentElement.scrollHeight - window.innerHeight;
+      if (autoScrollY >= maxY - 2) {
+        pauseAutoScrollLoop();
+        return;
       }
 
+      autoScrollY = Math.min(maxY, autoScrollY + speedPxPerSec * dt);
+      window.scrollTo(0, autoScrollY);
+
       autoScrollRaf = requestAnimationFrame(step);
-    }, 1800);
+    }
+
+    autoScrollRaf = requestAnimationFrame(step);
   }
 
-  // Stop auto-scroll gracefully as soon as guest takes manual control
-  ["wheel", "touchstart", "keydown"].forEach((evt) => {
-    window.addEventListener(evt, stopAutoScroll, { passive: true });
+  function scheduleAutoScrollResume(delayMs = 1500) {
+    if (!autoScrollEnabled) return;
+    pauseAutoScrollLoop();
+    clearTimeout(autoScrollResumeTimer);
+    autoScrollResumeTimer = setTimeout(() => {
+      runAutoScrollLoop();
+    }, delayMs);
+  }
+
+  function startAutoScroll() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    autoScrollEnabled = true;
+    scheduleAutoScrollResume(1800);
+  }
+
+  // Pause while user scrolls/touches manually, then seamlessly resume from the new position!
+  ["wheel", "touchstart", "touchmove", "keydown"].forEach((evt) => {
+    window.addEventListener(
+      evt,
+      () => {
+        if (!autoScrollEnabled) return;
+        scheduleAutoScrollResume(1400);
+      },
+      { passive: true }
+    );
   });
+
   window.addEventListener(
-    "pointerdown",
-    (ev) => {
-      if (ev.target && ev.target.closest && ev.target.closest("#btn-open-card")) return;
-      if (ev.target && ev.target.closest && ev.target.closest("#music-fab")) return;
-      stopAutoScroll();
+    "scroll",
+    () => {
+      if (!autoScrollEnabled) return;
+      const currentY = window.scrollY || window.pageYOffset || 0;
+      if (autoScrollRunning && Math.abs(currentY - autoScrollY) <= 6) return;
+      scheduleAutoScrollResume(1200);
     },
     { passive: true }
   );
+
+  // Resume smoothly when user finishes typing in RSVP form
+  document.addEventListener("focusout", (ev) => {
+    const tag = ev.target?.tagName;
+    if (autoScrollEnabled && (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT")) {
+      scheduleAutoScrollResume(1600);
+    }
+  });
 
   if (openCardBtn) {
     openCardBtn.addEventListener("click", () => {
@@ -647,6 +689,7 @@
   function closeLightbox() {
     if (lightbox) lightbox.classList.remove("is-open");
     document.body.classList.remove("modal-locked");
+    scheduleAutoScrollResume(1400);
   }
 
   function nextSlide(dir) {
@@ -687,6 +730,7 @@
     if (!giftModal) return;
     giftModal.classList.remove("is-open");
     document.body.classList.remove("modal-locked");
+    scheduleAutoScrollResume(1400);
   }
 
   document.getElementById("btn-open-gift-modal")?.addEventListener("click", openGiftModal);
