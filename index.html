@@ -47,7 +47,9 @@
       <p class="curtain-kicker">Thiệp Mời Lễ Thành Hôn</p>
 
       <div class="curtain-photo-frame">
-        <img src="assets/images/hero-red-traditional.webp" alt="Trương Vũ Anh Phú & Trần Thị Thảo Nguyên" fetchpriority="high" />
+        <div class="curtain-photo-inner">
+          <img src="assets/images/hero-red-traditional.webp" class="photo-kenburns" alt="Trương Vũ Anh Phú & Trần Thị Thảo Nguyên" fetchpriority="high" />
+        </div>
       </div>
 
       <h1 class="curtain-names gold-text">Anh Phú &amp; Thảo Nguyên</h1>
@@ -70,25 +72,25 @@
        ==================================================================== -->
   <main class="page-shell">
     <!-- SECTION 1: HERO COVER -->
-    <header class="hero-section reveal" id="top">
+    <header class="hero-section" id="top">
       <div class="hero-bg">
-        <img src="assets/images/hero-red-traditional.webp" alt="Ảnh cưới truyền thống Anh Phú và Thảo Nguyên" fetchpriority="high" />
+        <img src="assets/images/hero-red-traditional.webp" class="photo-kenburns" alt="Ảnh cưới truyền thống Anh Phú và Thảo Nguyên" fetchpriority="high" />
       </div>
       <div class="hero-overlay"></div>
       <div class="hero-inner-frame"></div>
 
-      <div class="hero-top-badge">
+      <div class="hero-top-badge anim-text" style="--delay: 80ms;">
         <span>✦</span>
         <span>Wedding Invitation</span>
         <span>✦</span>
       </div>
 
       <div class="hero-content">
-        <p class="hero-save-date">Save The Date</p>
-        <h2 class="hero-couple-names gold-text">
+        <p class="hero-save-date anim-text" style="--delay: 120ms;">Save The Date</p>
+        <h2 class="hero-couple-names gold-text anim-display" style="--delay: 220ms;">
           Anh Phú <span class="hero-amp">&amp;</span> Thảo Nguyên
         </h2>
-        <div class="hero-date-pill">
+        <div class="hero-date-pill anim-text" style="--delay: 320ms;">
           <span>17</span>
           <span>·</span>
           <span>01</span>
@@ -96,25 +98,25 @@
           <span>2027</span>
         </div>
 
-        <div class="hero-guest-banner">
+        <div class="hero-guest-banner anim-text" style="--delay: 420ms;">
           <small id="hero-guest-prefix">Trân trọng kính mời</small>
           <strong id="hero-guest-name">Quý Khách</strong>
         </div>
 
-        <a href="#thong-tin-le-cuoi" class="scroll-cue" aria-label="Cuộn xuống xem thông tin lễ cưới">
+        <a href="#thong-tin-le-cuoi" class="scroll-cue anim-text" style="--delay: 520ms;" aria-label="Cuộn xuống xem thông tin lễ cưới">
           <span>Khám phá thiệp mời</span>
           <span>↓</span>
         </a>
       </div>
     </header>
 
-    <!-- SECTION 2: THÔNG TIN LỄ CƯỚI (MATCHING REFERENCE IMAGE 1) -->
-    <section class="section-block wedding-info-section reveal" id="thong-tin-le-cuoi">
-      <h2 class="section-title gold-text">THÔNG TIN LỄ CƯỚI</h2>
+    <!-- SECTION 2: THÔNG TIN LỄ CƯỚI -->
+    <section class="section-block wedding-info-section" id="thong-tin-le-cuoi">
+      <h2 class="section-title gold-text anim-display">THÔNG TIN LỄ CƯỚI</h2>
 
       <div class="families-grid">
         <!-- Nhà Trai -->
-        <div class="family-col">
+        <div class="family-col anim-text" style="--delay: 100ms;">
           <p class="family-honorific">Ông Bà</p>
           <div class="family-names">
             <span>Trương Đình Minh</span>
@@ -126,7 +128,7 @@
         </div>
 
         <!-- Ornate Vertical Gold Divider -->
-        <div class="family-vertical-divider" aria-hidden="true">
+        <div class="family-vertical-divider anim-text" style="--delay: 160ms;" aria-hidden="true">
           <svg viewBox="0 0 24 160" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="vGold" x1="12" y1="0" x2="12" y2="160" gradientUnits="userSpaceOnUse">
@@ -144,7 +146,7 @@
         </div>
 
         <!-- Nhà Gái -->
-        <div class="family-col">
+        <div class="family-col anim-text" style="--delay: 220ms;">
           <p class="family-honorific">Bà</p>
           <div class="family-names">
             <span>Lê Thị Tuyết</span>
@@ -155,13 +157,13 @@
         </div>
       </div>
 
-      <p class="announcement-lead">
+      <p class="announcement-lead anim-text" style="--delay: 120ms;">
         TRÂN TRỌNG BÁO TIN<br />
         LỄ THÀNH HÔN CỦA CON CHÚNG TÔI
       </p>
 
       <!-- Ornate Horizontal Baroque Flourish -->
-      <div class="ornament-divider" aria-hidden="true">
+      <div class="ornament-divider anim-text" style="--delay: 180ms;" aria-hidden="true">
         <svg viewBox="0 0 320 34" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="hGold" x1="0" y1="17" x2="320" y2="17" gradientUnits="userSpaceOnUse">
@@ -183,35 +185,34 @@
 
       <div class="couple-showcase">
         <div>
-          <h3 class="couple-person-name gold-text">Trương Vũ Anh Phú</h3>
-          <p class="couple-person-role">ÚT NAM</p>
+          <h3 class="couple-person-name gold-text anim-display" style="--delay: 80ms;">Trương Vũ Anh Phú</h3>
+          <p class="couple-person-role anim-text" style="--delay: 160ms;">ÚT NAM</p>
         </div>
 
-        <div class="couple-ampersand" aria-hidden="true">&amp;</div>
+        <div class="couple-ampersand anim-text" style="--delay: 220ms;" aria-hidden="true">&amp;</div>
 
         <div>
-          <h3 class="couple-person-name gold-text">Trần Thị Thảo Nguyên</h3>
-          <p class="couple-person-role">TRƯỞNG NỮ</p>
+          <h3 class="couple-person-name gold-text anim-display" style="--delay: 280ms;">Trần Thị Thảo Nguyên</h3>
+          <p class="couple-person-role anim-text" style="--delay: 360ms;">TRƯỞNG NỮ</p>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 3: THỜI GIAN LỄ THÀNH HÔN & TIỆC CƯỚI + ĐẾM NGƯỢC + LỊCH (REF IMAGES 2 & 3) -->
-    <section class="section-block reveal" id="thoi-gian">
+    <!-- SECTION 3: THỜI GIAN LỄ THÀNH HÔN & TIỆC CƯỚI + ĐẾM NGƯỢC + LỊCH -->
+    <section class="section-block" id="thoi-gian">
       <!-- Block A: Lễ Thành Hôn 09:00 -->
       <div class="event-card-block">
-        <h3 class="event-heading gold-text">
+        <h3 class="event-heading gold-text anim-display">
           LỄ THÀNH HÔN ĐƯỢC CỬ HÀNH TẠI<br />
           TƯ GIA
         </h3>
 
-        <div class="event-time-line">
+        <div class="event-time-line anim-text" style="--delay: 100ms;">
           <span>VÀO LÚC 09:00</span>
           <span>CHỦ NHẬT</span>
         </div>
 
-        <div class="date-baroque-box">
-          <!-- Left Baroque Bracket -->
+        <div class="date-baroque-box anim-display" style="--delay: 180ms;">
           <svg class="baroque-bracket" viewBox="0 0 40 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M32 6 C14 14, 12 34, 22 44 C12 46, 6 48, 4 48 C6 48, 12 50, 22 52 C12 62, 14 82, 32 90" stroke="#e9c47b" stroke-width="2" stroke-linecap="round"/>
             <path d="M28 14 C19 20, 18 32, 26 40 M28 82 C19 76, 18 64, 26 56" stroke="#f7dca3" stroke-width="1.2" stroke-linecap="round"/>
@@ -227,7 +228,6 @@
             </div>
           </div>
 
-          <!-- Right Baroque Bracket -->
           <svg class="baroque-bracket" viewBox="0 0 40 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M8 6 C26 14, 28 34, 18 44 C28 46, 34 48, 36 48 C34 48, 28 50, 18 52 C28 62, 26 82, 8 90" stroke="#e9c47b" stroke-width="2" stroke-linecap="round"/>
             <path d="M12 14 C21 20, 22 32, 14 40 M12 82 C21 76, 22 64, 14 56" stroke="#f7dca3" stroke-width="1.2" stroke-linecap="round"/>
@@ -235,10 +235,9 @@
           </svg>
         </div>
 
-        <p class="lunar-date-text">(TỨC NGÀY 10 THÁNG 12 NĂM BÍNH NGỌ)</p>
+        <p class="lunar-date-text anim-text" style="--delay: 240ms;">(TỨC NGÀY 10 THÁNG 12 NĂM BÍNH NGỌ)</p>
 
-        <!-- Crimson Rose & Gold Baroque Ornament -->
-        <div class="floral-rose-ornament" aria-hidden="true">
+        <div class="floral-rose-ornament anim-text" style="--delay: 300ms;" aria-hidden="true">
           <svg viewBox="0 0 360 66" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="baroqueG" x1="0" y1="33" x2="360" y2="33" gradientUnits="userSpaceOnUse">
@@ -253,12 +252,10 @@
             <path d="M36 44 C64 34, 96 48, 128 38" stroke="url(#baroqueG)" stroke-width="1.4" stroke-linecap="round"/>
             <path d="M342 38 C308 14, 272 18, 242 34 C228 42, 214 38, 202 34" stroke="url(#baroqueG)" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M324 44 C296 34, 264 48, 232 38" stroke="url(#baroqueG)" stroke-width="1.4" stroke-linecap="round"/>
-            <!-- Side golden blossoms -->
             <circle cx="140" cy="34" r="9" fill="#f5e3c1" stroke="#b98734" stroke-width="1.2"/>
             <circle cx="140" cy="34" r="4" fill="#d4a652"/>
             <circle cx="220" cy="34" r="9" fill="#f5e3c1" stroke="#b98734" stroke-width="1.2"/>
             <circle cx="220" cy="34" r="4" fill="#d4a652"/>
-            <!-- Center Crimson Rose -->
             <circle cx="180" cy="33" r="18" fill="#6b0d15" stroke="#f5d8a1" stroke-width="1.6"/>
             <circle cx="180" cy="33" r="12" fill="#8b141e" stroke="#e4bd74" stroke-width="1"/>
             <path d="M174 33 C174 28, 186 28, 186 33 C186 38, 176 40, 174 35" stroke="#f5d8a1" stroke-width="1.3" stroke-linecap="round"/>
@@ -269,14 +266,14 @@
 
       <!-- Block B: Tiệc Cưới 11:00 + Đếm Ngược + Lịch Tháng 01/2027 -->
       <div class="event-card-block">
-        <h3 class="event-heading gold-text">TIỆC CƯỚI SẼ DIỄN RA VÀO LÚC:</h3>
+        <h3 class="event-heading gold-text anim-display">TIỆC CƯỚI SẼ DIỄN RA VÀO LÚC:</h3>
 
-        <div class="event-time-line">
+        <div class="event-time-line anim-text" style="--delay: 100ms;">
           <span>11:00</span>
           <span>CHỦ NHẬT</span>
         </div>
 
-        <div class="date-baroque-box">
+        <div class="date-baroque-box anim-display" style="--delay: 180ms;">
           <svg class="baroque-bracket" viewBox="0 0 40 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M32 6 C14 14, 12 34, 22 44 C12 46, 6 48, 4 48 C6 48, 12 50, 22 52 C12 62, 14 82, 32 90" stroke="#e9c47b" stroke-width="2" stroke-linecap="round"/>
             <circle cx="14" cy="48" r="3" fill="#f7dca3"/>
@@ -297,10 +294,10 @@
           </svg>
         </div>
 
-        <p class="lunar-date-text">(TỨC NGÀY 10 THÁNG 12 NĂM BÍNH NGỌ)</p>
+        <p class="lunar-date-text anim-text" style="--delay: 240ms;">(TỨC NGÀY 10 THÁNG 12 NĂM BÍNH NGỌ)</p>
 
         <!-- Live Countdown -->
-        <div class="countdown-wrap">
+        <div class="countdown-wrap anim-text" style="--delay: 120ms;">
           <p class="countdown-label">CÙNG ĐẾM NGƯỢC</p>
           <div class="countdown-grid" id="countdown-grid">
             <div class="countdown-item">
@@ -323,37 +320,35 @@
         </div>
 
         <!-- Calendar Month January 2027 -->
-        <div class="calendar-box">
+        <div class="calendar-box anim-text" style="--delay: 160ms;">
           <h4 class="calendar-month-title">Tháng 01 / 2027</h4>
-          <div class="calendar-grid" id="calendar-jan-2027" aria-label="Lịch tháng 1 năm 2027, đánh dấu ngày cưới 17">
-            <!-- Populated cleanly via JS -->
-          </div>
+          <div class="calendar-grid" id="calendar-jan-2027" aria-label="Lịch tháng 1 năm 2027, đánh dấu ngày cưới 17"></div>
           <button type="button" id="btn-add-calendar" class="add-calendar-link">
             <span>Thêm vào lịch</span>
           </button>
         </div>
 
-        <div class="event-cta-row">
+        <div class="event-cta-row anim-text" style="--delay: 220ms;">
           <a href="#xac-nhan-tham-du" class="btn-gold-pill">XÁC NHẬN THAM DỰ</a>
         </div>
       </div>
     </section>
 
     <!-- SECTION 4: ĐỊA ĐIỂM & GOOGLE MAPS -->
-    <section class="section-block reveal" id="dia-diem">
-      <p class="section-kicker">Location &amp; Directions</p>
-      <h2 class="section-title gold-text">ĐỊA ĐIỂM TỔ CHỨC</h2>
-      <p class="section-subtitle">
+    <section class="section-block" id="dia-diem">
+      <p class="section-kicker anim-text">Location &amp; Directions</p>
+      <h2 class="section-title gold-text anim-display" style="--delay: 80ms;">ĐỊA ĐIỂM TỔ CHỨC</h2>
+      <p class="section-subtitle anim-text" style="--delay: 150ms;">
         Sự hiện diện của Quý khách là niềm vinh hạnh lớn lao cho gia đình chúng tôi
       </p>
 
-      <div class="venue-card">
+      <div class="venue-card anim-photo" style="--delay: 120ms;">
         <div class="venue-header">
-          <h3 class="venue-name">Tư Gia — Lễ Thành Hôn &amp; Tiệc Cưới</h3>
-          <p class="venue-address">
+          <h3 class="venue-name anim-text">Tư Gia — Lễ Thành Hôn &amp; Tiệc Cưới</h3>
+          <p class="venue-address anim-text" style="--delay: 80ms;">
             Số 310, đường số 10, thôn Tà Mon, xã Tân Lập, Tỉnh Lâm Đồng
           </p>
-          <p class="venue-coords">Tọa độ: 10.855476, 107.806216</p>
+          <p class="venue-coords anim-text" style="--delay: 140ms;">Tọa độ: 10.855476, 107.806216</p>
         </div>
 
         <div class="map-embed-wrap">
@@ -365,7 +360,7 @@
           </iframe>
         </div>
 
-        <div class="venue-actions">
+        <div class="venue-actions anim-text" style="--delay: 120ms;">
           <a
             href="https://maps.app.goo.gl/j5jzBXPAFWyhd1ZU7"
             target="_blank"
@@ -380,101 +375,96 @@
       </div>
     </section>
 
-    <!-- SECTION 5: CÂU CHUYỆN TÌNH YÊU (LOVE STORY) -->
-    <section class="section-block reveal" id="love-story">
-      <p class="section-kicker">Our Journey Together</p>
-      <h2 class="section-title gold-text">CÂU CHUYỆN TÌNH YÊU</h2>
-      <p class="section-subtitle">
-        Mười năm thương nhớ, một mái ấm trọn vẹn — hành trình từ hai người xa lạ đến gia đình nhỏ hạnh phúc
+    <!-- SECTION 5: CÂU CHUYỆN TÌNH YÊU (COMPACT HORIZONTAL TIMELINE) -->
+    <section class="section-block" id="love-story">
+      <p class="section-kicker anim-text">Our Journey Together</p>
+      <h2 class="section-title gold-text anim-display" style="--delay: 80ms;">CÂU CHUYỆN TÌNH YÊU</h2>
+      <p class="section-subtitle anim-text" style="--delay: 140ms;">
+        Mười năm thương nhớ, một mái ấm trọn vẹn — chọn từng cột mốc hoặc vuốt ngang để xem hành trình
       </p>
 
-      <div class="story-timeline" id="love-story-list">
-        <!-- Populated from config.js -->
+      <div class="story-nav-bar anim-text" id="story-nav-bar" style="--delay: 180ms;"></div>
+
+      <div class="story-carousel-wrap anim-photo" style="--delay: 140ms;">
+        <div class="story-track" id="love-story-track"></div>
+        <div class="story-controls">
+          <button type="button" id="story-prev" class="circle-arrow-btn" aria-label="Cột mốc trước">&#8249;</button>
+          <span class="story-hint" id="story-counter">1 / 4 · Vuốt ngang để xem</span>
+          <button type="button" id="story-next" class="circle-arrow-btn" aria-label="Cột mốc tiếp theo">&#8250;</button>
+        </div>
       </div>
     </section>
 
-    <!-- SECTION 6: ALBUM ẢNH CƯỚI -->
-    <section class="section-block reveal" id="album">
-      <p class="section-kicker">Pre-Wedding Gallery</p>
-      <h2 class="section-title gold-text">ALBUM ẢNH CƯỚI</h2>
-      <p class="section-subtitle">
-        Chạm vào từng bức ảnh để xem trọn vẹn những khoảnh khắc ngọt ngào của chúng mình
+    <!-- SECTION 6: ALBUM ẢNH CƯỚI (HORIZONTAL LIVE SPOTLIGHT + FILMSTRIP) -->
+    <section class="section-block" id="album">
+      <p class="section-kicker anim-text">Pre-Wedding Gallery</p>
+      <h2 class="section-title gold-text anim-display" style="--delay: 80ms;">ALBUM ẢNH CƯỚI</h2>
+      <p class="section-subtitle anim-text" style="--delay: 140ms;">
+        Ảnh cưới trình chiếu sinh động — vuốt dải ảnh bên dưới hoặc chạm vào ảnh để xem toàn màn hình
       </p>
 
-      <div class="gallery-grid" id="gallery-grid">
-        <!-- Populated from config.js -->
+      <div class="album-stage-wrap anim-photo" style="--delay: 120ms;">
+        <button type="button" id="stage-prev" class="stage-nav-btn stage-prev" aria-label="Ảnh trước">&#8249;</button>
+        <div class="album-stage" id="album-stage" role="button" tabindex="0" aria-label="Chạm để phóng to ảnh cưới">
+          <img id="album-stage-img" class="photo-kenburns" src="assets/images/hero-red-traditional.webp" alt="Ảnh cưới Anh Phú và Thảo Nguyên" />
+          <div class="album-stage-overlay"></div>
+          <div class="album-stage-meta">
+            <span id="album-stage-caption" class="album-stage-caption"></span>
+            <span id="album-stage-count" class="album-stage-count">1 / 14</span>
+          </div>
+        </div>
+        <button type="button" id="stage-next" class="stage-nav-btn stage-next" aria-label="Ảnh tiếp theo">&#8250;</button>
       </div>
+
+      <div class="gallery-strip anim-photo" id="gallery-strip" style="--delay: 180ms;"></div>
+      <p class="album-zoom-hint anim-text" style="--delay: 220ms;">✦ Chạm vào ảnh lớn phía trên để mở chế độ toàn màn hình ✦</p>
     </section>
 
-    <!-- SECTION 7: HỘP MỪNG CƯỚI (VIETQR MBBANK) -->
-    <section class="section-block reveal" id="mung-cuoi">
-      <p class="section-kicker">Wedding Gift</p>
-      <h2 class="section-title gold-text">HỘP MỪNG CƯỚI</h2>
-      <p class="section-subtitle">
-        Nếu vì khoảng cách địa lý mà Quý khách không thể đến chung vui trực tiếp, hai vợ chồng xin trân trọng đón nhận lời chúc phúc từ xa
-      </p>
+    <!-- SECTION 7: HỘP MỪNG CƯỚI TẾ NHỊ (BẤM NÚT HỘP QUÀ MỚI MỞ QR) -->
+    <section class="section-block" id="mung-cuoi">
+      <p class="section-kicker anim-text">Wedding Gift</p>
+      <h2 class="section-title gold-text anim-display" style="--delay: 80ms;">HỘP MỪNG CƯỚI</h2>
 
-      <div class="gift-card">
-        <div class="qr-frame">
-          <img src="assets/images/qr-mbbank.jpg" alt="Mã QR MBBank mừng cưới Trương Vũ Anh Phú" />
+      <div class="gift-trigger-card anim-photo" style="--delay: 140ms;">
+        <div class="gift-box-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="21" width="32" height="20" rx="3" stroke="#f5d8a1" stroke-width="2.2"/>
+            <rect x="6" y="14" width="36" height="7" rx="2.5" stroke="#f5d8a1" stroke-width="2.2"/>
+            <line x1="24" y1="14" x2="24" y2="41" stroke="#f5d8a1" stroke-width="2.2"/>
+            <path d="M24 14 C24 9, 17 6, 14 9.5 C12 12, 16 14, 24 14 Z" stroke="#f5d8a1" stroke-width="2" fill="rgba(245,216,161,0.2)"/>
+            <path d="M24 14 C24 9, 31 6, 34 9.5 C36 12, 32 14, 24 14 Z" stroke="#f5d8a1" stroke-width="2" fill="rgba(245,216,161,0.2)"/>
+          </svg>
         </div>
 
-        <div class="bank-info-list">
-          <div class="bank-row">
-            <span>Ngân hàng</span>
-            <strong>MBBank (Quân Đội)</strong>
-          </div>
-          <div class="bank-row">
-            <span>Số tài khoản</span>
-            <strong id="bank-acc-num">0393413233</strong>
-          </div>
-          <div class="bank-row">
-            <span>Chủ tài khoản</span>
-            <strong>TRƯƠNG VŨ ANH PHÚ</strong>
-          </div>
-        </div>
+        <p class="gift-note anim-text" style="--delay: 100ms;">
+          Sự hiện diện của Quý khách là món quà trân quý nhất đối với gia đình chúng tôi. Nếu vì khoảng cách địa lý chưa thể đến chung vui trực tiếp, Quý khách có thể gửi gắm lời chúc mừng từ xa qua hộp quà bên dưới.
+        </p>
 
-        <div class="gift-actions">
-          <button type="button" id="btn-copy-stk" class="btn-gold-pill">
-            <span>Sao Chép STK</span>
-          </button>
-          <a href="assets/images/qr-mbbank.jpg" download="QR-Mung-Cuoi-Anh-Phu-Thao-Nguyen.jpg" class="btn-outline-gold">
-            <span>Tải Mã QR</span>
-          </a>
-        </div>
+        <button type="button" id="btn-open-gift-modal" class="btn-gold-pill anim-text" style="--delay: 180ms;">
+          <span>🎁 Mở Hộp Quà Mừng Cưới</span>
+        </button>
       </div>
     </section>
 
     <!-- SECTION 8: XÁC NHẬN THAM DỰ (RSVP) & SỔ LƯU BÚT -->
-    <section class="section-block reveal" id="xac-nhan-tham-du">
-      <p class="section-kicker">R.S.V.P &amp; Guestbook</p>
-      <h2 class="section-title gold-text">XÁC NHẬN THAM DỰ</h2>
-      <p class="section-subtitle">
+    <section class="section-block" id="xac-nhan-tham-du">
+      <p class="section-kicker anim-text">R.S.V.P &amp; Guestbook</p>
+      <h2 class="section-title gold-text anim-display" style="--delay: 80ms;">XÁC NHẬN THAM DỰ</h2>
+      <p class="section-subtitle anim-text" style="--delay: 140ms;">
         Xin vui lòng xác nhận sự hiện diện và gửi lời chúc để gia đình chuẩn bị đón tiếp chu đáo nhất
       </p>
 
-      <div class="rsvp-card">
+      <div class="rsvp-card anim-text" style="--delay: 140ms;">
         <form id="rsvp-form" novalidate>
           <div class="form-group">
             <label class="form-label" for="rsvp-name">Tên Quý khách *</label>
-            <input
-              type="text"
-              id="rsvp-name"
-              name="name"
-              class="form-input"
-              placeholder="Ví dụ: Anh Minh & Gia đình"
-              required />
+            <input type="text" id="rsvp-name" name="name" class="form-input" placeholder="Ví dụ: Anh Minh & Gia đình" required />
           </div>
 
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label" for="rsvp-phone">Số điện thoại (tùy chọn)</label>
-              <input
-                type="tel"
-                id="rsvp-phone"
-                name="phone"
-                class="form-input"
-                placeholder="09xx xxx xxx" />
+              <input type="tel" id="rsvp-phone" name="phone" class="form-input" placeholder="09xx xxx xxx" />
             </div>
 
             <div class="form-group">
@@ -514,12 +504,7 @@
 
           <div class="form-group">
             <label class="form-label" for="rsvp-message">Lời chúc gửi đến Cô dâu &amp; Chú rể</label>
-            <textarea
-              id="rsvp-message"
-              name="message"
-              rows="3"
-              class="form-textarea"
-              placeholder="Gửi những lời chúc ngọt ngào nhất đến Anh Phú & Thảo Nguyên..."></textarea>
+            <textarea id="rsvp-message" name="message" rows="3" class="form-textarea" placeholder="Gửi những lời chúc ngọt ngào nhất đến Anh Phú & Thảo Nguyên..."></textarea>
           </div>
 
           <button type="submit" id="rsvp-submit-btn" class="btn-gold-pill rsvp-submit-btn">
@@ -531,33 +516,31 @@
       </div>
 
       <!-- Guestbook Wishes List -->
-      <div class="wishes-block">
+      <div class="wishes-block anim-text" style="--delay: 140ms;">
         <h3 class="wishes-heading">✦ Sổ Lưu Bút Lời Chúc ✦</h3>
-        <div class="wishes-list" id="wishes-list">
-          <!-- Populated dynamically -->
-        </div>
+        <div class="wishes-list" id="wishes-list"></div>
       </div>
     </section>
 
     <!-- SECTION 9: CLOSING / THANK YOU -->
-    <footer class="closing-section reveal">
+    <footer class="closing-section">
       <div class="closing-photo-wrap">
-        <img src="assets/images/family-dark-closing.webp" alt="Gia đình nhỏ Anh Phú và Thảo Nguyên" loading="lazy" />
+        <img src="assets/images/family-dark-closing.webp" class="photo-kenburns" alt="Gia đình nhỏ Anh Phú và Thảo Nguyên" loading="lazy" />
         <div class="closing-overlay"></div>
         <div class="closing-content">
-          <p class="closing-thankyou">Thank You!</p>
-          <p class="closing-note">
+          <p class="closing-thankyou anim-display">Thank You!</p>
+          <p class="closing-note anim-text" style="--delay: 140ms;">
             Cảm ơn Quý khách đã dành thời gian đọc thiệp và chung vui trong ngày hạnh phúc nhất của gia đình chúng tôi. Hẹn gặp mọi người vào ngày <strong>17/01/2027</strong>!
           </p>
-          <p class="closing-monogram">ANH PHÚ &amp; THẢO NGUYÊN · 17.01.2027</p>
+          <p class="closing-monogram anim-text" style="--delay: 240ms;">ANH PHÚ &amp; THẢO NGUYÊN · 17.01.2027</p>
         </div>
       </div>
     </footer>
   </main>
 
-  <!-- FLOATING CONTROLS (MUSIC PLAYER & QUICK GIFT BUTTON) -->
+  <!-- FLOATING CONTROLS (MUSIC PLAYER & QUICK GIFT MODAL BUTTON) -->
   <div class="floating-controls">
-    <a href="#mung-cuoi" class="quick-gift-fab" title="Hộp mừng cưới" aria-label="Đi tới Hộp mừng cưới">🎁</a>
+    <button type="button" id="quick-gift-fab" class="quick-gift-fab" title="Mở hộp quà mừng cưới" aria-label="Mở hộp quà mừng cưới">🎁</button>
     <button type="button" id="music-fab" class="music-fab" aria-label="Bật hoặc tắt nhạc nền">
       <span class="music-disc" aria-hidden="true">♪</span>
       <span class="music-meta">
@@ -565,6 +548,43 @@
         <span class="music-status" id="music-status">Nhấn để phát</span>
       </span>
     </button>
+  </div>
+
+  <!-- GIFT QR POPUP MODAL (CHỈ HIỆN KHI KHÁCH BẤM MỞ HỘP QUÀ) -->
+  <div id="gift-modal" class="gift-modal" role="dialog" aria-modal="true" aria-label="Hộp quà mừng cưới">
+    <div class="gift-modal-card">
+      <button type="button" id="gift-modal-close" class="gift-modal-close" aria-label="Đóng hộp quà">&times;</button>
+      <h3 class="gift-modal-title gold-text">Hộp Quà Mừng Cưới</h3>
+      <p class="gift-modal-sub">Trân trọng cảm ơn tấm lòng của Quý khách</p>
+
+      <div class="qr-frame">
+        <img src="assets/images/qr-mbbank.jpg" alt="Mã QR MBBank mừng cưới Trương Vũ Anh Phú" loading="lazy" />
+      </div>
+
+      <div class="bank-info-list">
+        <div class="bank-row">
+          <span>Ngân hàng</span>
+          <strong>MBBank (Quân Đội)</strong>
+        </div>
+        <div class="bank-row">
+          <span>Số tài khoản</span>
+          <strong id="bank-acc-num">0393413233</strong>
+        </div>
+        <div class="bank-row">
+          <span>Chủ tài khoản</span>
+          <strong>TRƯƠNG VŨ ANH PHÚ</strong>
+        </div>
+      </div>
+
+      <div class="gift-actions">
+        <button type="button" id="btn-copy-stk" class="btn-gold-pill">
+          <span>Sao Chép STK</span>
+        </button>
+        <a href="assets/images/qr-mbbank.jpg" download="QR-Mung-Cuoi-Anh-Phu-Thao-Nguyen.jpg" class="btn-outline-gold">
+          <span>Tải Mã QR</span>
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- LIGHTBOX MODAL -->

@@ -1,6 +1,7 @@
 /* ==========================================================================
    THIỆP CƯỚI ONLINE LUXURY — ĐỎ TRUYỀN THỐNG & VÀNG ÁNH KIM
    Trương Vũ Anh Phú & Trần Thị Thảo Nguyên — 17.01.2027
+   Version 2: Bidirectional Blur-Fade Motion, Horizontal Story & Album, Gift Modal
    ========================================================================== */
 
 :root {
@@ -15,12 +16,10 @@
   --gold-main: #e4bd74;
   --gold-deep: #b88a3b;
   --gold-border: rgba(235, 198, 128, 0.34);
-  --gold-border-strong: rgba(245, 216, 161, 0.65);
+  --gold-border-strong: rgba(245, 216, 161, 0.68);
 
   --text-light: #fbf1df;
   --text-muted: rgba(251, 241, 223, 0.78);
-  --card-bg: rgba(44, 4, 7, 0.72);
-  --card-bg-solid: #330508;
 
   --font-display: "Playfair Display", Georgia, serif;
   --font-editorial: "Cormorant Garamond", Georgia, serif;
@@ -49,7 +48,6 @@ body {
   font-family: var(--font-sans);
   color: var(--text-light);
   background-color: var(--crimson-deepest);
-  /* Subtle royal damask texture matching the reference wedding card */
   background-image:
     radial-gradient(circle at 50% 0%, rgba(130, 19, 27, 0.42), transparent 55%),
     radial-gradient(circle at 50% 100%, rgba(110, 15, 22, 0.38), transparent 60%),
@@ -60,7 +58,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body.curtain-locked {
+body.curtain-locked,
+body.modal-locked {
   overflow: hidden;
 }
 
@@ -79,12 +78,95 @@ button {
   cursor: pointer;
 }
 
-/* Luxury Metallic Gold Text Utility */
+/* ==========================================================================
+   LIVING LUXURY GOLD SHIMMER & SCROLL MOTION SYSTEM
+   ========================================================================== */
 .gold-text {
-  background: linear-gradient(135deg, #d7ab58 0%, #fff2cc 38%, #ecc77f 68%, #c2913c 100%);
+  background: linear-gradient(
+    115deg,
+    #cfa048 0%,
+    #fff4d4 24%,
+    #e5bc70 46%,
+    #fff7df 62%,
+    #c6933a 84%,
+    #f5d799 100%
+  );
+  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: goldFoilShimmer 6.5s linear infinite;
+}
+
+@keyframes goldFoilShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 220% center; }
+}
+
+/* Bidirectional Blur-to-Sharp Text & Element Motion (triggers EVERY scroll) */
+.anim-text {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(24px);
+  transition:
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    filter 0.82s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    transform 0.82s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+  will-change: opacity, filter, transform;
+}
+
+.anim-text.is-inview {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+/* Luxury Display Name Entrance (blur + gentle letter-spacing breathe) */
+.anim-display {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(20px) scale(0.96);
+  transition:
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    filter 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+  will-change: opacity, filter, transform;
+}
+
+.anim-display.is-inview {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+}
+
+/* Bidirectional Photo Motion (blur + scale reveal) */
+.anim-photo {
+  opacity: 0;
+  filter: blur(9px) brightness(0.88);
+  transform: translateY(22px) scale(0.95);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    filter 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+  will-change: opacity, filter, transform;
+}
+
+.anim-photo.is-inview {
+  opacity: 1;
+  filter: blur(0) brightness(1);
+  transform: translateY(0) scale(1);
+}
+
+/* Subtle Ken Burns Alive Motion for Photos */
+@keyframes kenBurnsAlive {
+  0%   { transform: scale(1) translate3d(0, 0, 0); }
+  50%  { transform: scale(1.075) translate3d(-1.2%, -1%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+.photo-kenburns {
+  animation: kenBurnsAlive 16s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* Particle Canvas */
@@ -93,7 +175,7 @@ button {
   inset: 0;
   pointer-events: none;
   z-index: 5;
-  opacity: 0.65;
+  opacity: 0.68;
 }
 
 /* Main Centered Editorial Column */
@@ -110,7 +192,7 @@ button {
 }
 
 /* ==========================================================================
-   OPENING CURTAIN (MỞ THIỆP — ENABLES SMOOTH AUTOPLAY MUSIC)
+   OPENING CURTAIN (MỞ THIỆP)
    ========================================================================== */
 .opening-curtain {
   position: fixed;
@@ -143,26 +225,27 @@ button {
   background: linear-gradient(160deg, rgba(78, 10, 14, 0.96), rgba(40, 4, 7, 0.98));
   border: 1px solid var(--gold-border-strong);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), inset 0 0 0 6px rgba(56, 5, 8, 0.7), inset 0 0 0 7px rgba(235, 198, 128, 0.28);
-  animation: floatCardIn 0.8s ease forwards;
+  animation: floatCardIn 0.85s ease forwards;
 }
 
 @keyframes floatCardIn {
   from {
     opacity: 0;
-    transform: translateY(20px) scale(0.97);
+    filter: blur(8px);
+    transform: translateY(22px) scale(0.96);
   }
   to {
     opacity: 1;
+    filter: blur(0);
     transform: translateY(0) scale(1);
   }
 }
 
 .curtain-songhy {
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: 1.45rem;
   letter-spacing: 0.25em;
   color: var(--gold-champagne);
-  opacity: 0.9;
   margin-bottom: 6px;
 }
 
@@ -182,6 +265,14 @@ button {
   padding: 5px;
   background: linear-gradient(145deg, #f5d8a1, #9c6c22, #f5d8a1);
   box-shadow: 0 14px 35px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.curtain-photo-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 86px 86px 10px 10px;
+  overflow: hidden;
 }
 
 .curtain-photo-frame img {
@@ -189,7 +280,6 @@ button {
   height: 100%;
   object-fit: cover;
   object-position: center 20%;
-  border-radius: 86px 86px 10px 10px;
 }
 
 .curtain-names {
@@ -228,7 +318,7 @@ button {
 .curtain-guest-name {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: 1.22rem;
   font-weight: 600;
   color: var(--gold-light);
 }
@@ -261,8 +351,8 @@ button {
   left: -100%;
   width: 60%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  animation: shimmerSweep 2.8s infinite;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+  animation: shimmerSweep 2.6s infinite;
 }
 
 @keyframes shimmerSweep {
@@ -272,7 +362,7 @@ button {
 
 .btn-open-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 34px rgba(215, 170, 84, 0.5);
+  box-shadow: 0 14px 34px rgba(215, 170, 84, 0.52);
 }
 
 .curtain-hint {
@@ -286,13 +376,13 @@ button {
    ========================================================================== */
 .hero-section {
   position: relative;
-  min-height: 92vh;
+  min-height: 90vh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
   text-align: center;
-  padding: 40px 24px 52px;
+  padding: 40px 24px 48px;
   overflow: hidden;
 }
 
@@ -300,6 +390,7 @@ button {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
 }
 
 .hero-bg img {
@@ -307,12 +398,6 @@ button {
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
-  transform: scale(1.03);
-  transition: transform 8s ease-out;
-}
-
-.hero-section.is-visible .hero-bg img {
-  transform: scale(1);
 }
 
 .hero-overlay {
@@ -380,7 +465,7 @@ button {
   font-weight: 600;
   line-height: 1.18;
   margin-bottom: 12px;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.55));
 }
 
 .hero-amp {
@@ -433,15 +518,15 @@ button {
 }
 
 .scroll-cue {
-  margin-top: 22px;
+  margin-top: 20px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   font-size: 0.72rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(245, 216, 161, 0.72);
+  color: rgba(245, 216, 161, 0.75);
   animation: gentleBounce 2.2s infinite;
 }
 
@@ -455,7 +540,7 @@ button {
    ========================================================================== */
 .section-block {
   position: relative;
-  padding: 52px 24px;
+  padding: 46px 22px;
   text-align: center;
 }
 
@@ -469,33 +554,32 @@ button {
   letter-spacing: 0.32em;
   text-transform: uppercase;
   color: var(--gold-main);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 5vw, 2rem);
+  font-size: clamp(1.52rem, 5vw, 1.98rem);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .section-subtitle {
   font-family: var(--font-editorial);
-  font-size: 1.12rem;
+  font-size: 1.08rem;
   font-style: italic;
   color: var(--text-muted);
-  max-width: 460px;
-  margin: 0 auto 28px;
+  max-width: 450px;
+  margin: 0 auto 24px;
 }
 
 .ornament-divider {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 18px auto 26px;
-  color: var(--gold-champagne);
+  margin: 16px auto 24px;
 }
 
 .ornament-divider svg {
@@ -504,24 +588,12 @@ button {
   height: auto;
 }
 
-/* Reveal Animations */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 /* ==========================================================================
-   SECTION 2: THÔNG TIN LỄ CƯỚI (MATCHING REFERENCE IMAGE 1)
+   SECTION 2: THÔNG TIN LỄ CƯỚI
    ========================================================================== */
 .wedding-info-section {
-  padding-top: 56px;
-  padding-bottom: 56px;
+  padding-top: 52px;
+  padding-bottom: 52px;
 }
 
 .families-grid {
@@ -529,7 +601,7 @@ button {
   grid-template-columns: 1fr auto 1fr;
   gap: 14px;
   align-items: stretch;
-  margin: 28px 0 38px;
+  margin: 26px 0 34px;
 }
 
 .family-col {
@@ -583,7 +655,7 @@ button {
 
 .announcement-lead {
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--gold-champagne);
@@ -592,7 +664,7 @@ button {
 }
 
 .couple-showcase {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .couple-person-name {
@@ -623,26 +695,29 @@ button {
 }
 
 /* ==========================================================================
-   SECTION 3: LỄ THÀNH HÔN & TIỆC CƯỚI + ĐẾM NGƯỢC + LỊCH (REF IMAGES 2 & 3)
+   SECTION 3: LỄ THÀNH HÔN & TIỆC CƯỚI + ĐẾM NGƯỢC + LỊCH
    ========================================================================== */
 .event-card-block {
-  padding: 34px 20px;
+  padding: 30px 18px;
   border-radius: var(--radius-lg);
   background: linear-gradient(180deg, rgba(64, 7, 11, 0.56), rgba(38, 4, 6, 0.72));
   border: 1px solid var(--gold-border);
   box-shadow: inset 0 0 0 1px rgba(245, 216, 161, 0.08);
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+}
+
+.event-card-block:last-child {
+  margin-bottom: 0;
 }
 
 .event-heading {
   font-family: var(--font-display);
-  font-size: clamp(1.12rem, 4vw, 1.38rem);
+  font-size: clamp(1.1rem, 4vw, 1.36rem);
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--gold-champagne);
   line-height: 1.5;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .event-time-line {
@@ -651,7 +726,7 @@ button {
   font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--gold-light);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -663,7 +738,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin: 8px auto 14px;
+  margin: 6px auto 12px;
 }
 
 .baroque-bracket {
@@ -721,7 +796,7 @@ button {
 }
 
 .floral-rose-ornament {
-  margin: 22px auto 0;
+  margin: 20px auto 0;
   display: flex;
   justify-content: center;
 }
@@ -734,7 +809,7 @@ button {
 
 /* Countdown */
 .countdown-wrap {
-  margin: 28px 0 30px;
+  margin: 24px 0 26px;
 }
 
 .countdown-label {
@@ -743,7 +818,7 @@ button {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold-champagne);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .countdown-grid {
@@ -755,7 +830,7 @@ button {
 }
 
 .countdown-item {
-  padding: 12px 6px;
+  padding: 11px 6px;
   border-radius: 12px;
   background: rgba(245, 216, 161, 0.08);
   border: 1px solid rgba(245, 216, 161, 0.25);
@@ -778,10 +853,10 @@ button {
   margin-top: 4px;
 }
 
-/* Calendar Month Jan 2027 (Exact Match to Reference Image 3) */
+/* Calendar Month Jan 2027 */
 .calendar-box {
   max-width: 420px;
-  margin: 26px auto 18px;
+  margin: 22px auto 16px;
 }
 
 .calendar-month-title {
@@ -789,14 +864,14 @@ button {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--gold-light);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   letter-spacing: 0.06em;
 }
 
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  row-gap: 10px;
+  row-gap: 8px;
   column-gap: 4px;
   align-items: center;
   justify-items: center;
@@ -813,13 +888,13 @@ button {
 }
 
 .cal-day {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   color: var(--text-light);
 }
 
@@ -833,8 +908,8 @@ button {
 .cal-day.is-wedding-day .heart-svg {
   position: absolute;
   inset: -4px;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   z-index: -1;
   filter: drop-shadow(0 0 10px rgba(245, 216, 161, 0.65));
   animation: heartPulse 1.8s ease-in-out infinite;
@@ -849,7 +924,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
   font-family: var(--font-display);
   font-size: 0.96rem;
   color: var(--gold-champagne);
@@ -868,21 +943,23 @@ button {
 
 /* Luxury Buttons */
 .btn-gold-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 13px 34px;
+  padding: 13px 32px;
   border-radius: 999px;
   border: none;
   background: linear-gradient(135deg, #e5be73 0%, #fae2b4 50%, #d4a44e 100%);
   color: #3d0508;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), 0 0 20px rgba(235, 198, 128, 0.25);
   transition: transform 0.22s ease, box-shadow 0.22s ease;
+  overflow: hidden;
 }
 
 .btn-gold-pill:hover {
@@ -895,7 +972,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 24px;
+  padding: 12px 22px;
   border-radius: 999px;
   border: 1px solid var(--gold-border-strong);
   background: rgba(245, 216, 161, 0.08);
@@ -912,7 +989,7 @@ button {
 }
 
 .event-cta-row {
-  margin-top: 24px;
+  margin-top: 22px;
 }
 
 /* ==========================================================================
@@ -927,26 +1004,26 @@ button {
 }
 
 .venue-header {
-  padding: 24px 20px 18px;
+  padding: 22px 20px 16px;
 }
 
 .venue-name {
   font-family: var(--font-display);
-  font-size: 1.32rem;
+  font-size: 1.28rem;
   font-weight: 700;
   color: var(--gold-champagne);
   margin-bottom: 6px;
 }
 
 .venue-address {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--text-light);
   max-width: 420px;
-  margin: 0 auto 8px;
+  margin: 0 auto 6px;
 }
 
 .venue-coords {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
   letter-spacing: 0.05em;
 }
@@ -954,7 +1031,7 @@ button {
 .map-embed-wrap {
   position: relative;
   width: 100%;
-  height: 270px;
+  height: 235px;
   border-top: 1px solid var(--gold-border);
   border-bottom: 1px solid var(--gold-border);
   background: #2b0406;
@@ -964,146 +1041,324 @@ button {
   width: 100%;
   height: 100%;
   border: 0;
-  filter: contrast(1.02) saturate(0.95);
 }
 
 .venue-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  padding: 20px;
+  gap: 10px;
+  padding: 18px;
 }
 
 /* ==========================================================================
-   SECTION 5: CÂU CHUYỆN TÌNH YÊU (LOVE STORY)
+   SECTION 5: COMPACT HORIZONTAL LOVE STORY (TIMELINE TABS + SWIPE CAROUSEL)
    ========================================================================== */
-.story-timeline {
+.story-nav-bar {
   position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(34, 3, 5, 0.72);
+  border: 1px solid var(--gold-border);
+}
+
+.story-year-btn {
+  padding: 8px 4px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+}
+
+.story-year-btn.is-active {
+  background: linear-gradient(135deg, #e5be73, #fae2b2, #cf9a40);
+  color: #3a0508;
+  box-shadow: 0 4px 14px rgba(229, 190, 115, 0.35);
+}
+
+.story-carousel-wrap {
+  position: relative;
+}
+
+.story-track {
   display: flex;
-  flex-direction: column;
-  gap: 26px;
-  margin-top: 12px;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding-bottom: 4px;
 }
 
-.story-timeline::before {
-  content: "";
-  position: absolute;
-  top: 24px;
-  bottom: 24px;
-  left: 50%;
-  width: 1px;
-  transform: translateX(-50%);
-  background: linear-gradient(180deg, transparent, var(--gold-border-strong), transparent);
-  z-index: 0;
+.story-track::-webkit-scrollbar {
+  display: none;
 }
 
-.story-card {
-  position: relative;
-  z-index: 1;
+.story-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(64, 8, 12, 0.92), rgba(36, 4, 6, 0.96));
+  background: linear-gradient(160deg, rgba(64, 8, 12, 0.92), rgba(34, 3, 5, 0.96));
   border: 1px solid var(--gold-border);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  display: grid;
+  grid-template-columns: 44% 56%;
+  align-items: stretch;
   text-align: left;
+  min-height: 245px;
 }
 
 .story-photo-wrap {
   position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
   overflow: hidden;
+  background: #2b0406;
 }
 
 .story-photo-wrap img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
-  transition: transform 0.7s ease;
-}
-
-.story-card:hover .story-photo-wrap img {
-  transform: scale(1.04);
+  object-position: center 20%;
 }
 
 .story-date-badge {
   position: absolute;
-  bottom: 14px;
-  left: 14px;
-  padding: 6px 14px;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: rgba(40, 4, 7, 0.85);
+  background: rgba(38, 4, 6, 0.86);
   border: 1px solid var(--gold-border-strong);
   backdrop-filter: blur(6px);
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--gold-light);
 }
 
 .story-body {
-  padding: 20px 22px 22px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.story-step-num {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-main);
+  margin-bottom: 5px;
 }
 
 .story-title {
   font-family: var(--font-display);
-  font-size: 1.24rem;
+  font-size: 1.18rem;
   font-weight: 700;
   color: var(--gold-champagne);
+  line-height: 1.3;
   margin-bottom: 8px;
 }
 
 .story-desc {
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
-  line-height: 1.68;
+  line-height: 1.62;
+}
+
+.story-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.circle-arrow-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-border-strong);
+  background: rgba(48, 5, 8, 0.85);
+  color: var(--gold-light);
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.circle-arrow-btn:hover {
+  background: rgba(245, 216, 161, 0.22);
+  transform: scale(1.06);
+}
+
+.story-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
 }
 
 /* ==========================================================================
-   SECTION 6: ALBUM ẢNH CƯỚI (GALLERY + LIGHTBOX)
+   SECTION 6: COMPACT HORIZONTAL ALBUM (LIVE KEN BURNS STAGE + HORIZONTAL STRIP)
    ========================================================================== */
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+.album-stage-wrap {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--gold-border-strong);
+  background: #260305;
+  box-shadow: var(--shadow-luxury);
+  margin-bottom: 12px;
 }
 
-.gallery-item {
+.album-stage {
   position: relative;
-  border-radius: 14px;
+  width: 100%;
+  aspect-ratio: 16 / 11;
   overflow: hidden;
-  border: 1px solid rgba(245, 216, 161, 0.25);
-  background: #2b0406;
-  aspect-ratio: 3 / 4;
   cursor: pointer;
 }
 
-.gallery-item.is-featured {
-  grid-column: span 2;
-  aspect-ratio: 4 / 3;
-}
-
-.gallery-item img {
+.album-stage img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
-  transition: transform 0.55s ease;
+  object-position: center 22%;
+  transition: opacity 0.55s ease, filter 0.55s ease;
 }
 
-.gallery-item:hover img {
-  transform: scale(1.05);
+.album-stage img.is-switching {
+  opacity: 0.15;
+  filter: blur(8px);
 }
 
-.gallery-item::after {
-  content: "";
+.album-stage-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 65%, rgba(30, 3, 5, 0.55) 100%);
+  background: linear-gradient(180deg, transparent 58%, rgba(28, 3, 5, 0.86) 100%);
   pointer-events: none;
+}
+
+.album-stage-meta {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  pointer-events: none;
+}
+
+.album-stage-caption {
+  font-family: var(--font-editorial);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.album-stage-count {
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-champagne);
+  background: rgba(34, 3, 5, 0.72);
+  border: 1px solid var(--gold-border);
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.stage-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-border-strong);
+  background: rgba(34, 3, 5, 0.68);
+  backdrop-filter: blur(6px);
+  color: var(--gold-light);
+  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s;
+}
+
+.stage-nav-btn:hover { background: rgba(68, 9, 14, 0.92); }
+.stage-prev { left: 10px; }
+.stage-next { right: 10px; }
+
+/* Horizontal Filmstrip */
+.gallery-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  padding: 4px 2px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 216, 161, 0.4) transparent;
+}
+
+.gallery-strip::-webkit-scrollbar {
+  height: 5px;
+}
+
+.gallery-strip::-webkit-scrollbar-thumb {
+  background: rgba(245, 216, 161, 0.35);
+  border-radius: 999px;
+}
+
+.gallery-thumb {
+  position: relative;
+  flex: 0 0 116px;
+  height: 86px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(245, 216, 161, 0.2);
+  background: #2b0406;
+  cursor: pointer;
+  scroll-snap-align: center;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  transition: transform 0.45s ease;
+}
+
+.gallery-thumb:hover img {
+  transform: scale(1.08);
+}
+
+.gallery-thumb.is-active {
+  border-color: var(--gold-champagne);
+  box-shadow: 0 0 16px rgba(245, 216, 161, 0.4);
+  transform: translateY(-2px);
+}
+
+.album-zoom-hint {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
 }
 
 /* Lightbox Modal */
@@ -1186,22 +1441,122 @@ button {
 }
 
 /* ==========================================================================
-   SECTION 7: HỘP MỪNG CƯỚI (VIETQR MBBANK)
+   SECTION 7: HỘP MỪNG CƯỚI TẾ NHỊ (GIFT BOX TRIGGER + POPUP MODAL)
    ========================================================================== */
-.gift-card {
-  max-width: 420px;
+.gift-trigger-card {
+  max-width: 440px;
   margin: 0 auto;
   padding: 28px 22px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, rgba(66, 8, 12, 0.85), rgba(36, 4, 6, 0.94));
-  border: 1px solid var(--gold-border-strong);
+  background: linear-gradient(160deg, rgba(66, 8, 12, 0.78), rgba(36, 4, 6, 0.92));
+  border: 1px solid var(--gold-border);
   box-shadow: var(--shadow-luxury);
 }
 
+.gift-box-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 216, 161, 0.22), rgba(245, 216, 161, 0.05));
+  border: 1px solid var(--gold-border-strong);
+  display: grid;
+  place-items: center;
+  animation: giftFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes giftFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.04); }
+}
+
+.gift-box-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.gift-note {
+  font-family: var(--font-editorial);
+  font-size: 1.06rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+
+/* Gift QR Modal */
+.gift-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(18, 2, 3, 0.88);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.gift-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.gift-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 22px 24px;
+  border-radius: 22px;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(74, 9, 13, 0.98), rgba(38, 4, 6, 0.99));
+  border: 1px solid var(--gold-border-strong);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.78);
+  transform: translateY(18px) scale(0.95);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gift-modal.is-open .gift-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.gift-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-border);
+  background: rgba(34, 3, 5, 0.75);
+  color: var(--gold-light);
+  font-size: 1.35rem;
+  display: grid;
+  place-items: center;
+}
+
+.gift-modal-title {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.gift-modal-sub {
+  font-family: var(--font-editorial);
+  font-size: 0.98rem;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
 .qr-frame {
-  width: 240px;
-  margin: 0 auto 20px;
-  padding: 10px;
+  width: 215px;
+  margin: 0 auto 16px;
+  padding: 8px;
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
@@ -1215,12 +1570,12 @@ button {
 .bank-info-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 20px;
-  padding: 14px;
+  gap: 7px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
   border-radius: 12px;
   background: rgba(245, 216, 161, 0.07);
-  border: 1px solid rgba(245, 216, 161, 0.2);
+  border: 1px solid rgba(245, 216, 161, 0.22);
 }
 
 .bank-row {
@@ -1228,17 +1583,11 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
 }
 
-.bank-row span {
-  color: var(--text-muted);
-}
-
-.bank-row strong {
-  color: var(--gold-light);
-  text-align: right;
-}
+.bank-row span { color: var(--text-muted); }
+.bank-row strong { color: var(--gold-light); text-align: right; }
 
 .gift-actions {
   display: flex;
@@ -1252,16 +1601,14 @@ button {
    ========================================================================== */
 .rsvp-card {
   text-align: left;
-  padding: 28px 22px;
+  padding: 26px 20px;
   border-radius: var(--radius-lg);
   background: linear-gradient(160deg, rgba(64, 7, 11, 0.84), rgba(36, 4, 6, 0.94));
   border: 1px solid var(--gold-border);
   box-shadow: var(--shadow-luxury);
 }
 
-.form-group {
-  margin-bottom: 16px;
-}
+.form-group { margin-bottom: 15px; }
 
 .form-label {
   display: block;
@@ -1269,20 +1616,20 @@ button {
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--gold-champagne);
-  margin-bottom: 7px;
+  margin-bottom: 6px;
 }
 
 .form-input,
 .form-select,
 .form-textarea {
   width: 100%;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 12px;
   border: 1px solid rgba(245, 216, 161, 0.3);
   background: rgba(28, 3, 5, 0.72);
   color: var(--text-light);
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
@@ -1316,9 +1663,7 @@ button {
   gap: 10px;
 }
 
-.attendance-option {
-  position: relative;
-}
+.attendance-option { position: relative; }
 
 .attendance-option input {
   position: absolute;
@@ -1331,7 +1676,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 12px 10px;
+  padding: 11px 10px;
   border-radius: 12px;
   border: 1px solid rgba(245, 216, 161, 0.28);
   background: rgba(28, 3, 5, 0.65);
@@ -1380,39 +1725,36 @@ button {
 
 /* Guestbook Wishes */
 .wishes-block {
-  margin-top: 32px;
+  margin-top: 28px;
   text-align: left;
 }
 
 .wishes-heading {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   color: var(--gold-champagne);
   text-align: center;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   letter-spacing: 0.06em;
 }
 
 .wishes-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-height: 360px;
+  gap: 10px;
+  max-height: 320px;
   overflow-y: auto;
   padding-right: 4px;
 }
 
-.wishes-list::-webkit-scrollbar {
-  width: 5px;
-}
-
+.wishes-list::-webkit-scrollbar { width: 5px; }
 .wishes-list::-webkit-scrollbar-thumb {
   background: rgba(245, 216, 161, 0.35);
   border-radius: 999px;
 }
 
 .wish-item {
-  padding: 14px 16px;
+  padding: 13px 15px;
   border-radius: 14px;
   background: rgba(34, 4, 6, 0.72);
   border: 1px solid rgba(245, 216, 161, 0.22);
@@ -1423,12 +1765,12 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .wish-author {
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--gold-light);
 }
@@ -1442,9 +1784,9 @@ button {
 }
 
 .wish-message {
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: 1.58;
 }
 
 /* ==========================================================================
@@ -1457,12 +1799,13 @@ button {
 
 .closing-photo-wrap {
   position: relative;
-  min-height: 520px;
+  min-height: 490px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 40px 24px 54px;
+  padding: 40px 24px 50px;
   text-align: center;
+  overflow: hidden;
 }
 
 .closing-photo-wrap img {
@@ -1477,7 +1820,7 @@ button {
 .closing-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(46, 5, 8, 0.92) 0%, rgba(36, 4, 6, 0.25) 38%, rgba(30, 3, 5, 0.92) 86%, #240305 100%);
+  background: linear-gradient(180deg, rgba(46, 5, 8, 0.92) 0%, rgba(36, 4, 6, 0.24) 38%, rgba(30, 3, 5, 0.92) 86%, #240305 100%);
 }
 
 .closing-content {
@@ -1488,7 +1831,7 @@ button {
 
 .closing-thankyou {
   font-family: var(--font-script);
-  font-size: 2.6rem;
+  font-size: 2.65rem;
   color: var(--gold-light);
   margin-bottom: 10px;
 }
@@ -1497,19 +1840,19 @@ button {
   font-family: var(--font-editorial);
   font-size: 1.08rem;
   color: var(--text-light);
-  line-height: 1.68;
-  margin-bottom: 18px;
+  line-height: 1.66;
+  margin-bottom: 16px;
 }
 
 .closing-monogram {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 0.98rem;
   letter-spacing: 0.28em;
   color: var(--gold-champagne);
 }
 
 /* ==========================================================================
-   FLOATING MUSIC PLAYER & QUICK ACTIONS
+   FLOATING MUSIC PLAYER & QUICK GIFT MODAL TRIGGER
    ========================================================================== */
 .floating-controls {
   position: fixed;
@@ -1536,9 +1879,7 @@ button {
   transition: transform 0.2s ease;
 }
 
-.music-fab:hover {
-  transform: scale(1.04);
-}
+.music-fab:hover { transform: scale(1.04); }
 
 .music-disc {
   width: 32px;
@@ -1560,39 +1901,26 @@ button {
   to { transform: rotate(360deg); }
 }
 
-.music-meta {
-  text-align: left;
-  line-height: 1.2;
-}
-
-.music-title {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--gold-light);
-}
-
-.music-status {
-  display: block;
-  font-size: 0.64rem;
-  color: var(--gold-champagne);
-  opacity: 0.85;
-}
+.music-meta { text-align: left; line-height: 1.2; }
+.music-title { display: block; font-size: 0.72rem; font-weight: 700; color: var(--gold-light); }
+.music-status { display: block; font-size: 0.64rem; color: var(--gold-champagne); opacity: 0.85; }
 
 .quick-gift-fab {
   width: 46px;
   height: 46px;
   border-radius: 50%;
   border: 1px solid var(--gold-border-strong);
-  background: rgba(56, 6, 9, 0.9);
+  background: rgba(56, 6, 9, 0.92);
   color: var(--gold-light);
   display: grid;
   place-items: center;
   font-size: 1.15rem;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s ease;
 }
 
-/* Hidden YouTube Audio Container */
+.quick-gift-fab:hover { transform: scale(1.08); }
+
 .yt-audio-host {
   position: fixed;
   width: 1px;
@@ -1607,8 +1935,8 @@ button {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 28px;
-  transform: translateX(-50%) translateY(20px);
+  top: 22px;
+  transform: translateX(-50%) translateY(-20px);
   z-index: 1500;
   padding: 11px 20px;
   border-radius: 999px;
@@ -1631,42 +1959,32 @@ button {
 /* ==========================================================================
    RESPONSIVE TWEAKS
    ========================================================================== */
-@media (max-width: 460px) {
-  .section-block {
-    padding: 44px 16px;
-  }
-
-  .families-grid {
-    gap: 8px;
-  }
-
-  .family-names {
-    font-size: 0.92rem;
-  }
-
-  .family-address {
-    font-size: 0.74rem;
-  }
-
-  .form-row-2 {
+@media (max-width: 520px) {
+  .story-slide {
     grid-template-columns: 1fr;
+    min-height: auto;
   }
 
-  .countdown-grid {
-    gap: 7px;
+  .story-photo-wrap {
+    aspect-ratio: 16 / 10;
   }
 
-  .countdown-num {
-    font-size: 1.4rem;
+  .story-body {
+    padding: 16px 16px 18px;
   }
+}
 
-  .music-meta {
-    display: none;
-  }
-
-  .music-fab {
-    padding: 7px;
-  }
+@media (max-width: 460px) {
+  .section-block { padding: 40px 16px; }
+  .families-grid { gap: 8px; }
+  .family-names { font-size: 0.92rem; }
+  .family-address { font-size: 0.74rem; }
+  .form-row-2 { grid-template-columns: 1fr; }
+  .countdown-grid { gap: 7px; }
+  .countdown-num { font-size: 1.4rem; }
+  .music-meta { display: none; }
+  .music-fab { padding: 7px; }
+  .gallery-thumb { flex: 0 0 98px; height: 74px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1676,5 +1994,10 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .anim-text, .anim-display, .anim-photo {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
   }
 }

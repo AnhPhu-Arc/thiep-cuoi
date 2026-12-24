@@ -1,5 +1,7 @@
 /* ==========================================================================
    MAIN INTERACTIVE SCRIPT — THIỆP CƯỚI ANH PHÚ & THẢO NGUYÊN
+   Version 2: Bidirectional Blur-Fade Scroll Motion, Horizontal Love Story
+   & Album Spotlight Carousel, Discreet Gift QR Modal
    ========================================================================== */
 (function () {
   const CFG = window.WEDDING_CONFIG;
@@ -15,13 +17,12 @@
 
   function applyGuestPersonalization() {
     const displayName = guestName || "Quý Khách";
-    const els = [
+    [
       ["curtain-guest-prefix", guestPrefix],
       ["curtain-guest-name", displayName],
       ["hero-guest-prefix", guestPrefix],
       ["hero-guest-name", displayName]
-    ];
-    els.forEach(([id, value]) => {
+    ].forEach(([id, value]) => {
       const el = document.getElementById(id);
       if (el) el.textContent = value;
     });
@@ -53,18 +54,18 @@
     el.textContent = msg;
     el.classList.add("is-shown");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("is-shown"), 2800);
+    toastTimer = setTimeout(() => el.classList.remove("is-shown"), 2600);
   }
 
   /* ------------------------------------------------------------------------
-     3. MUSIC ENGINE (Local MP3 priority -> Official YouTube IFrame API "I Do")
+     3. MUSIC ENGINE (Local MP3 optional -> Official YouTube IFrame API "I Do")
      ------------------------------------------------------------------------ */
   const musicFab = document.getElementById("music-fab");
   const musicStatus = document.getElementById("music-status");
   const musicTitle = document.getElementById("music-title");
   const bgAudio = document.getElementById("bg-audio");
 
-  let audioMode = "checking"; // "mp3" | "youtube" | "none"
+  let audioMode = CFG.music.localMp3 ? "mp3" : "youtube";
   let isPlaying = false;
   let wantToPlay = false;
   let ytPlayer = null;
@@ -140,23 +141,9 @@
   }
 
   function initAudioSource() {
-    if (CFG.music.localMp3) {
-      fetch(CFG.music.localMp3, { method: "HEAD" })
-        .then((res) => {
-          if (res.ok) {
-            audioMode = "mp3";
-            bgAudio.src = CFG.music.localMp3;
-            bgAudio.volume = 0.75;
-            if (wantToPlay) playMusic();
-          } else {
-            audioMode = "youtube";
-            loadYouTubeAPI();
-          }
-        })
-        .catch(() => {
-          audioMode = "youtube";
-          loadYouTubeAPI();
-        });
+    if (audioMode === "mp3" && CFG.music.localMp3) {
+      bgAudio.src = CFG.music.localMp3;
+      bgAudio.volume = 0.75;
     } else {
       audioMode = "youtube";
       loadYouTubeAPI();
@@ -170,7 +157,7 @@
         .play()
         .then(() => updateMusicUI(true))
         .catch(() => updateMusicUI(false));
-    } else if (audioMode === "youtube") {
+    } else {
       if (ytReady && ytPlayer) {
         try {
           ytPlayer.setVolume(75);
@@ -198,11 +185,8 @@
 
   if (musicFab) {
     musicFab.addEventListener("click", () => {
-      if (isPlaying || wantToPlay) {
-        pauseMusic();
-      } else {
-        playMusic();
-      }
+      if (isPlaying || wantToPlay) pauseMusic();
+      else playMusic();
     });
   }
 
@@ -212,15 +196,12 @@
   const curtain = document.getElementById("opening-curtain");
   const openCardBtn = document.getElementById("btn-open-card");
 
-  function openInvitation() {
-    if (!curtain) return;
-    curtain.classList.add("is-opened");
-    document.body.classList.remove("curtain-locked");
-    playMusic();
-  }
-
   if (openCardBtn) {
-    openCardBtn.addEventListener("click", openInvitation);
+    openCardBtn.addEventListener("click", () => {
+      if (curtain) curtain.classList.add("is-opened");
+      document.body.classList.remove("curtain-locked");
+      playMusic();
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -229,9 +210,7 @@
   const targetMs = new Date(CFG.event.ceremonyISO).getTime();
 
   function updateCountdown() {
-    const now = Date.now();
-    const diff = Math.max(0, targetMs - now);
-
+    const diff = Math.max(0, targetMs - Date.now());
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
     const mins = Math.floor((diff / (1000 * 60)) % 60);
@@ -242,7 +221,6 @@
     const hEl = document.getElementById("cd-hours");
     const mEl = document.getElementById("cd-mins");
     const sEl = document.getElementById("cd-secs");
-
     if (dEl) dEl.textContent = days;
     if (hEl) hEl.textContent = pad(hours);
     if (mEl) mEl.textContent = pad(mins);
@@ -250,7 +228,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. RENDER JANUARY 2027 CALENDAR (JAN 1 = FRIDAY / T6, WEDDING = 17 CN)
+     6. RENDER JANUARY 2027 CALENDAR
      ------------------------------------------------------------------------ */
   function renderCalendar() {
     const container = document.getElementById("calendar-jan-2027");
@@ -258,11 +236,7 @@
 
     const dows = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
     let html = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
-
-    // Jan 1, 2027 is Friday (index 4 in Mon-Sun grid -> 4 empty slots)
-    for (let i = 0; i < 4; i++) {
-      html += `<div class="cal-day"></div>`;
-    }
+    for (let i = 0; i < 4; i++) html += `<div class="cal-day"></div>`;
 
     for (let day = 1; day <= 31; day++) {
       if (day === 17) {
@@ -277,12 +251,11 @@
         html += `<div class="cal-day">${day}</div>`;
       }
     }
-
     container.innerHTML = html;
   }
 
   /* ------------------------------------------------------------------------
-     7. ADD TO CALENDAR (.ICS DOWNLOAD)
+     7. ADD TO CALENDAR (.ICS)
      ------------------------------------------------------------------------ */
   const addCalendarBtn = document.getElementById("btn-add-calendar");
   if (addCalendarBtn) {
@@ -315,60 +288,175 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. RENDER LOVE STORY
+     8. COMPACT HORIZONTAL LOVE STORY TIMELINE + CAROUSEL
      ------------------------------------------------------------------------ */
+  const storyNavBar = document.getElementById("story-nav-bar");
+  const storyTrack = document.getElementById("love-story-track");
+  const storyCounter = document.getElementById("story-counter");
+  let activeStoryIdx = 0;
+
   function renderLoveStory() {
-    const container = document.getElementById("love-story-list");
-    if (!container) return;
-    container.innerHTML = CFG.loveStory
+    if (!storyNavBar || !storyTrack) return;
+    const years = ["2016", "2023", "2024", "2026"];
+
+    storyNavBar.innerHTML = CFG.loveStory
       .map(
-        (item) => `
-      <article class="story-card reveal">
+        (_, i) =>
+          `<button type="button" class="story-year-btn ${i === 0 ? "is-active" : ""}" data-story-idx="${i}">${years[i] || i + 1}</button>`
+      )
+      .join("");
+
+    storyTrack.innerHTML = CFG.loveStory
+      .map(
+        (item, i) => `
+      <article class="story-slide" data-slide-idx="${i}">
         <div class="story-photo-wrap">
-          <img src="${item.image}" alt="${item.title}" loading="lazy" />
+          <img src="${item.image}" class="photo-kenburns" alt="${item.title}" loading="lazy" />
           <span class="story-date-badge">${item.date}</span>
         </div>
         <div class="story-body">
+          <span class="story-step-num">Chương 0${i + 1}</span>
           <h3 class="story-title">${item.title}</h3>
           <p class="story-desc">${item.description}</p>
         </div>
       </article>`
       )
       .join("");
+
+    storyNavBar.querySelectorAll(".story-year-btn").forEach((btn) => {
+      btn.addEventListener("click", () => goToStory(Number(btn.dataset.storyIdx)));
+    });
+
+    document.getElementById("story-prev")?.addEventListener("click", () => {
+      goToStory((activeStoryIdx - 1 + CFG.loveStory.length) % CFG.loveStory.length);
+    });
+    document.getElementById("story-next")?.addEventListener("click", () => {
+      goToStory((activeStoryIdx + 1) % CFG.loveStory.length);
+    });
+
+    let scrollDebounce;
+    storyTrack.addEventListener("scroll", () => {
+      clearTimeout(scrollDebounce);
+      scrollDebounce = setTimeout(() => {
+        const slideW = storyTrack.clientWidth || 1;
+        const idx = Math.round(storyTrack.scrollLeft / slideW);
+        setStoryActiveUI(Math.max(0, Math.min(CFG.loveStory.length - 1, idx)));
+      }, 60);
+    });
+  }
+
+  function setStoryActiveUI(idx) {
+    activeStoryIdx = idx;
+    storyNavBar?.querySelectorAll(".story-year-btn").forEach((b, i) => {
+      b.classList.toggle("is-active", i === idx);
+    });
+    if (storyCounter) {
+      storyCounter.textContent = `${idx + 1} / ${CFG.loveStory.length} · Vuốt ngang để xem`;
+    }
+  }
+
+  function goToStory(idx) {
+    setStoryActiveUI(idx);
+    if (!storyTrack) return;
+    const slide = storyTrack.children[idx];
+    if (slide) {
+      storyTrack.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+    }
   }
 
   /* ------------------------------------------------------------------------
-     9. RENDER GALLERY & LIGHTBOX
+     9. COMPACT HORIZONTAL ALBUM (LIVE KEN BURNS SPOTLIGHT + STRIP + LIGHTBOX)
      ------------------------------------------------------------------------ */
+  const stageImg = document.getElementById("album-stage-img");
+  const stageCaption = document.getElementById("album-stage-caption");
+  const stageCount = document.getElementById("album-stage-count");
+  const stageBox = document.getElementById("album-stage");
+  const galleryStrip = document.getElementById("gallery-strip");
+
   const lightbox = document.getElementById("lightbox");
   const lbImg = document.getElementById("lightbox-img");
   const lbCaption = document.getElementById("lightbox-caption");
   const lbCounter = document.getElementById("lightbox-counter");
+
+  let activeAlbumIdx = 0;
   let currentSlide = 0;
+  let albumAutoTimer = null;
 
   function renderGallery() {
-    const container = document.getElementById("gallery-grid");
-    if (!container) return;
-
-    container.innerHTML = CFG.gallery
+    if (!galleryStrip) return;
+    galleryStrip.innerHTML = CFG.gallery
       .map(
         (photo, idx) => `
-      <div class="gallery-item ${photo.featured ? "is-featured" : ""}" data-index="${idx}" role="button" tabindex="0" aria-label="Xem ảnh ${idx + 1}: ${photo.caption}">
+      <button type="button" class="gallery-thumb ${idx === 0 ? "is-active" : ""}" data-index="${idx}" aria-label="Xem ảnh ${idx + 1}: ${photo.caption}">
         <img src="${photo.src}" alt="${photo.caption}" loading="lazy" />
-      </div>`
+      </button>`
       )
       .join("");
 
-    container.querySelectorAll(".gallery-item").forEach((el) => {
-      const open = () => openLightbox(Number(el.dataset.index));
-      el.addEventListener("click", open);
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          open();
-        }
+    galleryStrip.querySelectorAll(".gallery-thumb").forEach((el) => {
+      el.addEventListener("click", () => {
+        setStagePhoto(Number(el.dataset.index), true);
+        resetAlbumAutoplay();
       });
     });
+
+    setStagePhoto(0, false);
+
+    document.getElementById("stage-prev")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setStagePhoto((activeAlbumIdx - 1 + CFG.gallery.length) % CFG.gallery.length, true);
+      resetAlbumAutoplay();
+    });
+
+    document.getElementById("stage-next")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setStagePhoto((activeAlbumIdx + 1) % CFG.gallery.length, true);
+      resetAlbumAutoplay();
+    });
+
+    if (stageBox) {
+      stageBox.addEventListener("click", () => openLightbox(activeAlbumIdx));
+      stageBox.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openLightbox(activeAlbumIdx);
+        }
+      });
+    }
+
+    resetAlbumAutoplay();
+  }
+
+  function setStagePhoto(idx, scrollStrip) {
+    activeAlbumIdx = idx;
+    const item = CFG.gallery[idx];
+    if (!item || !stageImg) return;
+
+    stageImg.classList.add("is-switching");
+    setTimeout(() => {
+      stageImg.src = item.src;
+      stageImg.alt = item.caption;
+      stageImg.classList.remove("is-switching");
+    }, 180);
+
+    if (stageCaption) stageCaption.textContent = item.caption;
+    if (stageCount) stageCount.textContent = `${idx + 1} / ${CFG.gallery.length}`;
+
+    galleryStrip?.querySelectorAll(".gallery-thumb").forEach((thumb, i) => {
+      const active = i === idx;
+      thumb.classList.toggle("is-active", active);
+      if (active && scrollStrip) {
+        thumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
+  }
+
+  function resetAlbumAutoplay() {
+    clearInterval(albumAutoTimer);
+    albumAutoTimer = setInterval(() => {
+      if (lightbox && lightbox.classList.contains("is-open")) return;
+      setStagePhoto((activeAlbumIdx + 1) % CFG.gallery.length, false);
+    }, 4500);
   }
 
   function updateLightbox() {
@@ -384,10 +472,12 @@
     currentSlide = index;
     updateLightbox();
     if (lightbox) lightbox.classList.add("is-open");
+    document.body.classList.add("modal-locked");
   }
 
   function closeLightbox() {
     if (lightbox) lightbox.classList.remove("is-open");
+    document.body.classList.remove("modal-locked");
   }
 
   function nextSlide(dir) {
@@ -395,13 +485,9 @@
     updateLightbox();
   }
 
-  const lbClose = document.getElementById("lightbox-close");
-  const lbPrev = document.getElementById("lightbox-prev");
-  const lbNext = document.getElementById("lightbox-next");
-
-  if (lbClose) lbClose.addEventListener("click", closeLightbox);
-  if (lbPrev) lbPrev.addEventListener("click", () => nextSlide(-1));
-  if (lbNext) lbNext.addEventListener("click", () => nextSlide(1));
+  document.getElementById("lightbox-close")?.addEventListener("click", closeLightbox);
+  document.getElementById("lightbox-prev")?.addEventListener("click", () => nextSlide(-1));
+  document.getElementById("lightbox-next")?.addEventListener("click", () => nextSlide(1));
 
   if (lightbox) {
     lightbox.addEventListener("click", (e) => {
@@ -417,23 +503,50 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     10. DISCREET GIFT QR MODAL & COPY STK
+     ------------------------------------------------------------------------ */
+  const giftModal = document.getElementById("gift-modal");
+
+  function openGiftModal() {
+    if (!giftModal) return;
+    giftModal.classList.add("is-open");
+    document.body.classList.add("modal-locked");
+  }
+
+  function closeGiftModal() {
+    if (!giftModal) return;
+    giftModal.classList.remove("is-open");
+    document.body.classList.remove("modal-locked");
+  }
+
+  document.getElementById("btn-open-gift-modal")?.addEventListener("click", openGiftModal);
+  document.getElementById("quick-gift-fab")?.addEventListener("click", openGiftModal);
+  document.getElementById("gift-modal-close")?.addEventListener("click", closeGiftModal);
+
+  if (giftModal) {
+    giftModal.addEventListener("click", (e) => {
+      if (e.target === giftModal) closeGiftModal();
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
-    if (!lightbox || !lightbox.classList.contains("is-open")) return;
-    if (e.key === "Escape") closeLightbox();
-    if (e.key === "ArrowRight") nextSlide(1);
-    if (e.key === "ArrowLeft") nextSlide(-1);
+    if (e.key === "Escape") {
+      if (giftModal?.classList.contains("is-open")) closeGiftModal();
+      if (lightbox?.classList.contains("is-open")) closeLightbox();
+    }
+    if (lightbox?.classList.contains("is-open")) {
+      if (e.key === "ArrowRight") nextSlide(1);
+      if (e.key === "ArrowLeft") nextSlide(-1);
+    }
   });
 
-  /* ------------------------------------------------------------------------
-     10. COPY BANK ACCOUNT NUMBER
-     ------------------------------------------------------------------------ */
   const copyStkBtn = document.getElementById("btn-copy-stk");
   if (copyStkBtn) {
     copyStkBtn.addEventListener("click", async () => {
       const stk = CFG.bank.accountNumber;
       try {
         await navigator.clipboard.writeText(stk);
-        showToast("Đã sao chép STK: " + stk);
       } catch {
         const tmp = document.createElement("input");
         tmp.value = stk;
@@ -441,13 +554,13 @@
         tmp.select();
         document.execCommand("copy");
         document.body.removeChild(tmp);
-        showToast("Đã sao chép STK: " + stk);
       }
+      showToast("Đã sao chép STK: " + stk);
     });
   }
 
   /* ------------------------------------------------------------------------
-     11. RSVP & WISHES (Google Apps Script + LocalStorage Seamless Fallback)
+     11. RSVP & WISHES (Google Apps Script + LocalStorage)
      ------------------------------------------------------------------------ */
   function getLocalRsvps() {
     try {
@@ -495,9 +608,7 @@
   }
 
   async function loadWishes() {
-    const localItems = getLocalRsvps();
-    renderWishes([...localItems, ...CFG.defaultWishes]);
-
+    renderWishes([...getLocalRsvps(), ...CFG.defaultWishes]);
     if (CFG.GAS_WEB_APP_URL) {
       try {
         const res = await fetch(`${CFG.GAS_WEB_APP_URL}?action=rsvps`);
@@ -555,7 +666,6 @@
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Đang gửi...";
-
       saveLocalRsvp(payload);
 
       if (CFG.GAS_WEB_APP_URL) {
@@ -584,30 +694,37 @@
   }
 
   /* ------------------------------------------------------------------------
-     12. SCROLL REVEAL OBSERVER
+     12. BIDIRECTIONAL BLUR-TO-SHARP SCROLL ANIMATION OBSERVER
+     Triggers smoothly EVERY time user scrolls down or up!
      ------------------------------------------------------------------------ */
-  function initScrollReveal() {
-    const els = document.querySelectorAll(".reveal");
+  function initBidirectionalMotion() {
+    const els = document.querySelectorAll(".anim-text, .anim-display, .anim-photo");
     if (!("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("is-visible"));
+      els.forEach((el) => el.classList.add("is-inview"));
       return;
     }
+
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            obs.unobserve(entry.target);
+            entry.target.classList.add("is-inview");
+          } else {
+            entry.target.classList.remove("is-inview");
           }
         });
       },
-      { threshold: 0.12 }
+      {
+        threshold: 0.08,
+        rootMargin: "0px 0px -30px 0px"
+      }
     );
+
     els.forEach((el) => obs.observe(el));
   }
 
   /* ------------------------------------------------------------------------
-     13. SUBTLE FLOATING GOLDEN SHIMMER CANVAS
+     13. FLOATING GOLDEN SHIMMER CANVAS
      ------------------------------------------------------------------------ */
   function initGoldenShimmer() {
     const canvas = document.getElementById("petal-canvas");
@@ -617,13 +734,13 @@
     let w = (canvas.width = window.innerWidth);
     let h = (canvas.height = window.innerHeight);
 
-    const particles = Array.from({ length: 28 }, () => ({
+    const particles = Array.from({ length: 30 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
       r: Math.random() * 2.2 + 0.9,
       vx: (Math.random() - 0.5) * 0.35,
-      vy: Math.random() * 0.45 + 0.2,
-      alpha: Math.random() * 0.5 + 0.2
+      vy: Math.random() * 0.48 + 0.18,
+      alpha: Math.random() * 0.55 + 0.2
     }));
 
     window.addEventListener("resize", () => {
@@ -663,7 +780,7 @@
   updateCountdown();
   setInterval(updateCountdown, 1000);
   loadWishes();
-  initScrollReveal();
+  initBidirectionalMotion();
   initAudioSource();
   initGoldenShimmer();
 })();
