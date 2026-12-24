@@ -16,9 +16,8 @@ window.WEDDING_CONFIG = {
     groomShort: "Anh Phú",
     groomRole: "Út Nam",
     monogram: "N & P",
-    // Bạn có thể thay số điện thoại liên hệ nhà gái tại đây nếu muốn
-    phone: "0393413233",
-    phoneDisplay: "0393 413 233"
+    phone: "0973142756",
+    phoneDisplay: "0973 142 756"
   },
 
   families: {
@@ -57,11 +56,10 @@ window.WEDDING_CONFIG = {
   },
 
   bank: {
-    // Bạn có thể thay ảnh QR và thông tin tài khoản nhà gái/cô dâu tại đây nếu cần
     bankName: "MBBank — Ngân hàng Quân Đội",
-    accountNumber: "0393413233",
-    accountHolder: "TRƯƠNG VŨ ANH PHÚ",
-    qrImage: "assets/images/qr-mbbank.jpg"
+    accountNumber: "0973142756",
+    accountHolder: "TRẦN THỊ THẢO NGUYÊN",
+    qrImage: "assets/images/qr-co-dau.jpg"
   },
 
   music: {
