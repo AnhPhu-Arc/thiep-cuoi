@@ -284,10 +284,42 @@ button {
 
 .curtain-names {
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.72rem;
   font-weight: 600;
-  line-height: 1.25;
-  margin-bottom: 6px;
+  line-height: 1.15;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.couple-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.curtain-amp-row,
+.hero-amp-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 2px 0;
+}
+
+.amp-hairline {
+  display: inline-block;
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 216, 161, 0.72), transparent);
+}
+
+.curtain-amp {
+  font-family: var(--font-script);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--gold-champagne);
+  line-height: 1;
 }
 
 .curtain-date {
@@ -461,20 +493,23 @@ button {
 
 .hero-couple-names {
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 7vw, 3rem);
+  font-size: clamp(2.25rem, 8vw, 3.1rem);
   font-weight: 600;
-  line-height: 1.18;
-  margin-bottom: 12px;
+  line-height: 1.12;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.55));
 }
 
 .hero-amp {
   display: inline-block;
   font-family: var(--font-script);
-  font-size: 1.15em;
-  font-weight: 400;
+  font-size: clamp(1.75rem, 5.5vw, 2.2rem);
+  font-weight: 500;
   color: var(--gold-champagne);
-  margin: 0 6px;
+  line-height: 1;
 }
 
 .hero-date-pill {
@@ -1921,14 +1956,17 @@ button {
 
 .quick-gift-fab:hover { transform: scale(1.08); }
 
+/* In-viewport >=200x200 hidden YouTube audio host so Chrome/Safari/YouTube never throttle playback */
 .yt-audio-host {
   position: fixed;
-  width: 1px;
-  height: 1px;
-  opacity: 0.001;
-  pointer-events: none;
-  left: -9999px;
+  right: 0;
   bottom: 0;
+  width: 240px;
+  height: 200px;
+  opacity: 0.01;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
 }
 
 /* Toast Notification */

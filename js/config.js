@@ -59,10 +59,13 @@ window.WEDDING_CONFIG = {
   music: {
     // Nếu bạn chép file MP3 vào assets/music/i-do.mp3, hãy điền "assets/music/i-do.mp3" vào dòng dưới đây:
     localMp3: "",
-    // Phát nhạc chính thức từ YouTube (tự động lặp lại xuyên suốt):
-    // "gBQSL84bKYw" = 911 - I Do (Official)
-    // "IOe0tNoUGv8" = Đức Phúc x 911 - Em Đồng Ý (I Do) (Official MV)
+    // Phát nhạc chính thức từ YouTube (đệm sẵn & bắt đầu ngay khúc nhạc dạo, không có khoảng lặng):
+    // "gBQSL84bKYw" = 911 - I Do (Official) — nhạc dạo bắt đầu ngay giây thứ 2
+    // "IOe0tNoUGv8" = Đức Phúc x 911 - Em Đồng Ý (I Do) — dự phòng tự động nếu video chính bị chặn vùng
     youtubeVideoId: "gBQSL84bKYw",
+    startSeconds: 2,
+    fallbackYoutubeId: "IOe0tNoUGv8",
+    fallbackStartSeconds: 11,
     songTitle: "I Do — 911"
   },
 

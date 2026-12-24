@@ -58,7 +58,9 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. MUSIC ENGINE (Local MP3 optional -> Official YouTube IFrame API "I Do")
+     3. ZERO-GAP MUSIC ENGINE (Local MP3 -> Pre-Buffered YouTube IFrame API)
+     Pre-buffers muted while on Opening Curtain so clicking "Mở Thiệp"
+     unmutes & starts the intro melody IMMEDIATELY with zero silent gap!
      ------------------------------------------------------------------------ */
   const musicFab = document.getElementById("music-fab");
   const musicStatus = document.getElementById("music-status");
@@ -68,19 +70,22 @@
   let audioMode = CFG.music.localMp3 ? "mp3" : "youtube";
   let isPlaying = false;
   let wantToPlay = false;
+  let userUnlockedAudio = false;
   let ytPlayer = null;
   let ytReady = false;
+  let usedFallbackVideo = false;
+  let activeStartSeconds = Number(CFG.music.startSeconds ?? 2);
 
   if (musicTitle && CFG.music.songTitle) {
     musicTitle.textContent = CFG.music.songTitle;
   }
 
-  function updateMusicUI(playing) {
+  function updateMusicUI(playing, customStatus) {
     isPlaying = playing;
     if (!musicFab) return;
     musicFab.classList.toggle("is-playing", playing);
     if (musicStatus) {
-      musicStatus.textContent = playing ? "Đang phát nhạc..." : "Nhấn để phát";
+      musicStatus.textContent = customStatus || (playing ? "Đang phát nhạc..." : "Nhấn để phát");
     }
   }
 
@@ -89,6 +94,7 @@
       initYouTubePlayer();
       return;
     }
+    if (document.querySelector('script[src*="youtube.com/iframe_api"]')) return;
     const prevCallback = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = function () {
       if (typeof prevCallback === "function") prevCallback();
@@ -100,40 +106,109 @@
     document.head.appendChild(tag);
   }
 
+  function startUnmutedYouTube(restartFromIntro) {
+    if (!ytReady || !ytPlayer) return;
+    try {
+      if (restartFromIntro) {
+        ytPlayer.seekTo(activeStartSeconds, true);
+      }
+      ytPlayer.unMute();
+      ytPlayer.setVolume(88);
+      ytPlayer.playVideo();
+    } catch (_) {}
+  }
+
   function initYouTubePlayer() {
     if (ytPlayer || !CFG.music.youtubeVideoId) return;
+    const playerVars = {
+      autoplay: 1, // Pre-buffer muted behind the Opening Curtain for instant start!
+      mute: 1,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      modestbranding: 1,
+      playsinline: 1,
+      rel: 0,
+      start: activeStartSeconds
+    };
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      playerVars.origin = window.location.origin;
+    }
+
     ytPlayer = new window.YT.Player("yt-player", {
-      height: "1",
-      width: "1",
+      width: "240",
+      height: "200",
       videoId: CFG.music.youtubeVideoId,
-      playerVars: {
-        autoplay: 0,
-        controls: 0,
-        loop: 1,
-        playlist: CFG.music.youtubeVideoId,
-        playsinline: 1,
-        rel: 0
-      },
+      playerVars,
       events: {
-        onReady: function () {
+        onReady: function (e) {
           ytReady = true;
-          if (wantToPlay && audioMode === "youtube") {
-            try {
-              ytPlayer.setVolume(75);
-              ytPlayer.playVideo();
-            } catch (_) {}
-          }
+          try {
+            // Ensure pre-buffering muted on curtain, or immediately unmute if user already clicked Open
+            if (wantToPlay) {
+              startUnmutedYouTube(true);
+            } else {
+              e.target.mute();
+              e.target.seekTo(activeStartSeconds, true);
+              e.target.playVideo();
+            }
+          } catch (_) {}
         },
         onStateChange: function (e) {
-          if (e.data === window.YT.PlayerState.PLAYING) {
+          const st = e.data;
+          if (st === window.YT.PlayerState.PLAYING) {
+            if (!wantToPlay) {
+              // Still on Opening Curtain: keep muted while pre-buffered ready at intro
+              try {
+                ytPlayer.mute();
+                if (ytPlayer.getCurrentTime && ytPlayer.getCurrentTime() > activeStartSeconds + 1.5) {
+                  ytPlayer.pauseVideo();
+                  ytPlayer.seekTo(activeStartSeconds, true);
+                }
+              } catch (_) {}
+              return;
+            }
+            const muted = typeof ytPlayer.isMuted === "function" ? ytPlayer.isMuted() : false;
+            if (muted) {
+              try {
+                ytPlayer.unMute();
+                ytPlayer.setVolume(88);
+              } catch (_) {}
+            }
             updateMusicUI(true);
-          } else if (e.data === window.YT.PlayerState.PAUSED) {
-            updateMusicUI(false);
-          } else if (e.data === window.YT.PlayerState.ENDED) {
+          } else if (st === window.YT.PlayerState.PAUSED) {
+            if (wantToPlay) updateMusicUI(false);
+          } else if (st === window.YT.PlayerState.BUFFERING) {
+            if (wantToPlay) updateMusicUI(false, "Đang nạp nhạc...");
+          } else if (st === window.YT.PlayerState.ENDED) {
+            if (wantToPlay) {
+              try {
+                ytPlayer.seekTo(activeStartSeconds, true);
+                ytPlayer.playVideo();
+              } catch (_) {}
+            }
+          }
+        },
+        onError: function () {
+          // Automatic fallback to Đức Phúc x 911 — Em Đồng Ý (I Do) if primary track fails
+          if (!usedFallbackVideo && CFG.music.fallbackYoutubeId && ytPlayer) {
+            usedFallbackVideo = true;
+            activeStartSeconds = Number(CFG.music.fallbackStartSeconds ?? 11);
+            if (musicTitle) musicTitle.textContent = "Em Đồng Ý (I Do)";
             try {
-              ytPlayer.seekTo(0);
-              ytPlayer.playVideo();
+              ytPlayer.loadVideoById({
+                videoId: CFG.music.fallbackYoutubeId,
+                startSeconds: activeStartSeconds
+              });
+              if (wantToPlay) {
+                ytPlayer.unMute();
+                ytPlayer.setVolume(88);
+              } else {
+                ytPlayer.mute();
+              }
             } catch (_) {}
+          } else {
+            updateMusicUI(false, "Nhấn để thử lại");
           }
         }
       }
@@ -143,30 +218,32 @@
   function initAudioSource() {
     if (audioMode === "mp3" && CFG.music.localMp3) {
       bgAudio.src = CFG.music.localMp3;
-      bgAudio.volume = 0.75;
+      bgAudio.volume = 0.85;
+      bgAudio.load();
     } else {
       audioMode = "youtube";
       loadYouTubeAPI();
     }
   }
 
-  function playMusic() {
+  function playMusic(restartFromIntro = false) {
     wantToPlay = true;
+    userUnlockedAudio = true;
     if (audioMode === "mp3") {
+      if (restartFromIntro && bgAudio.currentTime < 0.5) {
+        bgAudio.currentTime = Number(CFG.music.localStartSeconds || 0);
+      }
       bgAudio
         .play()
         .then(() => updateMusicUI(true))
-        .catch(() => updateMusicUI(false));
+        .catch(() => updateMusicUI(false, "Nhấn để bật nhạc"));
     } else {
       if (ytReady && ytPlayer) {
-        try {
-          ytPlayer.setVolume(75);
-          ytPlayer.playVideo();
-          updateMusicUI(true);
-        } catch (_) {}
+        startUnmutedYouTube(restartFromIntro);
+        updateMusicUI(true);
       } else {
         loadYouTubeAPI();
-        if (musicStatus) musicStatus.textContent = "Đang tải nhạc...";
+        updateMusicUI(false, "Đang nạp nhạc...");
       }
     }
   }
@@ -186,9 +263,31 @@
   if (musicFab) {
     musicFab.addEventListener("click", () => {
       if (isPlaying || wantToPlay) pauseMusic();
-      else playMusic();
+      else playMusic(false);
     });
   }
+
+  // Secondary unlock on first tap/click inside page if browser blocked unmute before YT finished loading
+  ["pointerdown", "touchstart"].forEach((evt) => {
+    window.addEventListener(
+      evt,
+      (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest("#music-fab")) return;
+        if (wantToPlay && userUnlockedAudio && audioMode === "youtube" && ytReady && ytPlayer) {
+          try {
+            const st = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+            const muted = ytPlayer.isMuted ? ytPlayer.isMuted() : true;
+            if (muted || st !== window.YT.PlayerState.PLAYING) {
+              ytPlayer.unMute();
+              ytPlayer.setVolume(88);
+              ytPlayer.playVideo();
+            }
+          } catch (_) {}
+        }
+      },
+      { passive: true }
+    );
+  });
 
   /* ------------------------------------------------------------------------
      4. OPENING CURTAIN INTERACTION
@@ -200,7 +299,7 @@
     openCardBtn.addEventListener("click", () => {
       if (curtain) curtain.classList.add("is-opened");
       document.body.classList.remove("curtain-locked");
-      playMusic();
+      playMusic(true);
     });
   }
 
