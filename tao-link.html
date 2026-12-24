@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Tạo Link Thiệp &amp; Quản Lý Khách Mời — Anh Phú &amp; Thảo Nguyên</title>
+  <title>Quản Lý Thiệp Đã Gửi &amp; Chưa Gửi — Anh Phú &amp; Thảo Nguyên</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234a080c'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23f5d8a1' stroke-width='2'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='32' fill='%23f5d8a1' font-family='serif'%3E%E5%9B%8D%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,8 +18,9 @@
       --gold-strong: #e4b968;
       --border: rgba(243, 213, 155, 0.28);
       --text: #fbf1df;
-      --muted: rgba(251, 241, 223, 0.72);
+      --muted: rgba(251, 241, 223, 0.74);
       --green: #4ade80;
+      --amber: #fbbf24;
       --danger: #f87171;
     }
 
@@ -30,14 +31,11 @@
       background: radial-gradient(circle at top, #52090e 0%, #240305 60%);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px 60px;
+      padding: 24px 16px 64px;
       line-height: 1.55;
     }
 
-    .container {
-      max-width: 1020px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1080px; margin: 0 auto; }
 
     .topbar {
       display: flex;
@@ -46,39 +44,32 @@
       justify-content: space-between;
       gap: 14px;
       padding-bottom: 18px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       border-bottom: 1px solid var(--border);
     }
 
     .brand h1 {
       font-family: "Playfair Display", Georgia, serif;
-      font-size: 1.65rem;
+      font-size: 1.6rem;
       color: var(--gold);
     }
 
-    .brand p {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
 
-    .top-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 16px;
+      padding: 10px 15px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: rgba(243, 213, 155, 0.1);
       color: var(--gold);
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -95,11 +86,19 @@
 
     .btn-primary:hover { filter: brightness(1.06); }
 
-    .btn-sm {
-      padding: 6px 11px;
-      font-size: 0.76rem;
-      border-radius: 8px;
+    .btn-success {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #86efac;
     }
+
+    .btn-amber {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.75rem; border-radius: 8px; }
 
     .btn-danger {
       border-color: rgba(248, 113, 113, 0.4);
@@ -107,37 +106,94 @@
       background: rgba(248, 113, 113, 0.08);
     }
 
-    /* Stats */
+    /* Clickable Stats */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 14px;
     }
 
     .stat-card {
       padding: 16px;
       border-radius: 14px;
-      background: rgba(57, 6, 10, 0.85);
+      background: rgba(57, 6, 10, 0.86);
       border: 1px solid var(--border);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
 
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .stat-card.is-amber { border-color: rgba(251, 191, 36, 0.42); }
+    .stat-card.is-green { border-color: rgba(74, 222, 128, 0.42); }
+
     .stat-label {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
 
     .stat-value {
       font-family: "Playfair Display", serif;
-      font-size: 1.85rem;
+      font-size: 1.9rem;
       font-weight: 700;
       color: var(--gold);
       margin-top: 4px;
     }
 
-    /* Tabs */
+    .stat-card.is-amber .stat-value { color: #fde68a; }
+    .stat-card.is-green .stat-value { color: #86efac; }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Progress Bar */
+    .progress-card {
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(57, 6, 10, 0.85);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(28, 3, 5, 0.85);
+      overflow: hidden;
+      border: 1px solid rgba(243, 213, 155, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e5be73, #4ade80);
+      transition: width 0.4s ease;
+    }
+
+    /* Main Tabs */
     .tabs {
       display: flex;
       gap: 8px;
@@ -146,15 +202,19 @@
     }
 
     .tab-btn {
-      padding: 10px 18px;
+      padding: 10px 17px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(57, 6, 10, 0.7);
+      background: rgba(57, 6, 10, 0.72);
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
     }
 
     .tab-btn.is-active {
@@ -163,8 +223,59 @@
       border-color: transparent;
     }
 
+    .tab-pill-count {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
     .tab-panel { display: none; }
     .tab-panel.is-active { display: block; }
+
+    /* Sub-tabs inside Manage List (Chưa gửi / Đã gửi / Tất cả) */
+    .status-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(243, 213, 155, 0.16);
+    }
+
+    .subtab-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(28, 3, 5, 0.72);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .subtab-btn.is-active[data-status="pending"] {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: rgba(251, 191, 36, 0.7);
+      color: #fef3c7;
+    }
+
+    .subtab-btn.is-active[data-status="sent"] {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: rgba(74, 222, 128, 0.65);
+      color: #dcfce7;
+    }
+
+    .subtab-btn.is-active[data-status="all"] {
+      background: rgba(243, 213, 155, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
 
     /* Cards & Forms */
     .card {
@@ -184,7 +295,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
 
@@ -195,11 +306,7 @@
       margin-bottom: 12px;
     }
 
-    .field label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--gold);
-    }
+    .field label { font-size: 0.8rem; font-weight: 600; color: var(--gold); }
 
     .input, .select, .textarea {
       width: 100%;
@@ -212,35 +319,26 @@
       font-size: 0.88rem;
     }
 
-    .input:focus, .select:focus, .textarea:focus {
-      outline: none;
-      border-color: var(--gold);
-    }
-
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--gold); }
     .select option { background: #360508; }
 
     .preview-box {
-      padding: 14px;
+      padding: 13px 14px;
       border-radius: 12px;
       background: rgba(28, 3, 5, 0.72);
       border: 1px dashed rgba(243, 213, 155, 0.45);
-      margin: 10px 0 14px;
+      margin: 8px 0 14px;
     }
 
     .preview-url {
       font-family: monospace;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: #fde6b8;
       word-break: break-all;
       margin-top: 4px;
     }
 
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .action-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
 
     /* Filters & Table */
     .toolbar {
@@ -252,15 +350,9 @@
       margin-bottom: 14px;
     }
 
-    .toolbar-left {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      flex: 1;
-    }
-
-    .toolbar-left .input { max-width: 260px; }
-    .toolbar-left .select { max-width: 170px; }
+    .toolbar-left { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .toolbar-left .input { max-width: 240px; }
+    .toolbar-left .select { max-width: 175px; }
 
     .table-wrap {
       overflow-x: auto;
@@ -271,8 +363,8 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.85rem;
-      min-width: 680px;
+      font-size: 0.84rem;
+      min-width: 760px;
     }
 
     th, td {
@@ -283,9 +375,9 @@
     }
 
     th {
-      background: rgba(28, 3, 5, 0.8);
+      background: rgba(28, 3, 5, 0.82);
       color: var(--gold);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
@@ -293,52 +385,37 @@
     tr:hover td { background: rgba(243, 213, 155, 0.04); }
 
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 600;
       background: rgba(243, 213, 155, 0.14);
       color: var(--gold);
+      white-space: nowrap;
     }
 
     .badge-yes { background: rgba(74, 222, 128, 0.18); color: #86efac; }
+    .badge-pending { background: rgba(251, 191, 36, 0.18); color: #fde68a; }
     .badge-no { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+
+    .meta-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
 
     .link-mini {
       display: block;
-      max-width: 240px;
+      max-width: 210px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
-    .row-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px;
-      color: var(--muted);
-    }
-
-    .sent-checkbox {
-      width: 18px;
-      height: 18px;
-      accent-color: #e4b968;
-      cursor: pointer;
-    }
-
-    .hint-text {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); }
+    .hint-text { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
 
     .toast {
       position: fixed;
@@ -364,8 +441,8 @@
   <div class="container">
     <header class="topbar">
       <div class="brand">
-        <h1>✦ Quản Lý Khách Mời &amp; Tạo Link Thiệp</h1>
-        <p>Thiệp Nhà Trai (17/01/2027) &amp; Thiệp Nhà Gái (16/01/2027)</p>
+        <h1>✦ Quản Lý Thiệp Đã Gửi &amp; Chưa Gửi</h1>
+        <p>Thiệp Nhà Trai (Lễ Tân Hôn 17/01/2027) &amp; Thiệp Nhà Gái (Lễ Vu Quy 16/01/2027)</p>
       </div>
       <div class="top-actions">
         <a href="index.html" target="_blank" class="btn">🔴 Thiệp Nhà Trai</a>
@@ -374,49 +451,63 @@
       </div>
     </header>
 
-    <!-- Quick Stats -->
+    <!-- Clickable Quick Stats -->
     <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Tổng khách trong DS</div>
+      <button type="button" class="stat-card" id="stat-card-all">
+        <div class="stat-label">Tổng thiệp đã tạo</div>
         <div class="stat-value" id="stat-total-guests">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Đã gửi thiệp</div>
-        <div class="stat-value" id="stat-sent-guests">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Chưa gửi</div>
+        <div class="stat-sub">Bấm để xem tất cả</div>
+      </button>
+      <button type="button" class="stat-card is-amber" id="stat-card-pending">
+        <div class="stat-label">⏳ Đã tạo — Chưa gửi</div>
         <div class="stat-value" id="stat-pending-guests">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Xác nhận tham dự (RSVP)</div>
+        <div class="stat-sub">Bấm để lọc thiệp cần gửi</div>
+      </button>
+      <button type="button" class="stat-card is-green" id="stat-card-sent">
+        <div class="stat-label">✅ Đã gửi cho khách</div>
+        <div class="stat-value" id="stat-sent-guests">0</div>
+        <div class="stat-sub">Bấm để xem thiệp đã gửi</div>
+      </button>
+      <button type="button" class="stat-card" id="stat-card-rsvp">
+        <div class="stat-label">🎉 Xác nhận tham dự (RSVP)</div>
         <div class="stat-value" id="stat-rsvp-yes">0</div>
-      </div>
+        <div class="stat-sub">Tổng số người dự tiệc</div>
+      </button>
     </section>
 
-    <!-- Tabs -->
-    <div class="tabs">
-      <button type="button" class="tab-btn is-active" data-tab="tab-create">1. Tạo Link &amp; Danh Sách Khách</button>
-      <button type="button" class="tab-btn" data-tab="tab-batch">2. Nhập Nhiều Khách Hàng Loạt</button>
-      <button type="button" class="tab-btn" data-tab="tab-rsvp">3. Khách Đã Xác Nhận (RSVP)</button>
+    <!-- Progress Bar -->
+    <div class="progress-card">
+      <div class="progress-header">
+        <strong style="color: var(--gold);">Tiến độ gửi thiệp cưới</strong>
+        <span id="progress-text" style="color: var(--muted);">Đã gửi 0 / 0 thiệp (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
     </div>
 
-    <!-- TAB 1: CREATE SINGLE LINK & GUEST LIST -->
+    <!-- Main Navigation Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn is-active" data-tab="tab-create">
+        1. Tạo Thiệp &amp; Quản Lý Gửi
+        <span class="tab-pill-count" id="tab-count-total">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-batch">
+        2. Tạo Hàng Loạt (Nhiều Khách)
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-rsvp">
+        3. Khách Xác Nhận (RSVP)
+        <span class="tab-pill-count" id="tab-count-rsvp">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: CREATE + SENT/UNSENT MANAGEMENT -->
     <div id="tab-create" class="tab-panel is-active">
       <div class="card">
-        <h2 class="card-title">Đường dẫn thiệp chính (Domain của bạn)</h2>
-        <div class="field">
-          <label for="base-url-input">Link gốc của thiệp (tự động nhận diện khi đưa lên mạng)</label>
-          <input type="url" id="base-url-input" class="input" placeholder="https://anhphu-arc.github.io/thiep-cuoi/" />
-          <p class="hint-text">Khi bạn up lên Netlify / Vercel / GitHub Pages, ô này sẽ tự động lấy link thật của bạn.</p>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">Tạo Link Riêng Cho Khách Mời</h2>
+        <h2 class="card-title">Tạo Thiệp Riêng Cho Khách Mời</h2>
         <div class="grid-2">
           <div class="field">
-            <label for="guest-card-type">Chọn mẫu thiệp gửi *</label>
+            <label for="guest-card-type">Chọn mẫu thiệp *</label>
             <select id="guest-card-type" class="select">
               <option value="nha-trai">🔴 Thiệp Nhà Trai (17/01/2027 — Đỏ Luxury)</option>
               <option value="nha-gai">🌸 Thiệp Nhà Gái (16/01/2027 — Hồng Pastel)</option>
@@ -451,23 +542,57 @@
         </div>
 
         <div class="preview-box">
-          <strong style="font-size:0.78rem; color: var(--gold);">Xem trước link cá nhân hóa:</strong>
+          <strong style="font-size:0.78rem; color: var(--gold);">Link thiệp riêng sẽ tạo:</strong>
           <div id="live-link-preview" class="preview-url">— Nhập tên khách để xem link —</div>
         </div>
 
         <div class="action-row">
-          <button type="button" id="btn-save-copy-link" class="btn btn-primary">📋 Lưu &amp; Copy Link</button>
-          <button type="button" id="btn-save-copy-msg" class="btn">💬 Lưu &amp; Copy Tin Nhắn Zalo</button>
-          <button type="button" id="btn-save-only" class="btn">＋ Chỉ Lưu Vào Danh Sách</button>
-          <button type="button" id="btn-preview-live" class="btn">👁 Mở Xem Thử</button>
+          <button type="button" id="btn-save-only" class="btn btn-amber">⏳ Tạo &amp; Lưu Vào Chưa Gửi</button>
+          <button type="button" id="btn-save-copy-msg" class="btn btn-primary">💬 Tạo, Copy Tin Zalo &amp; Đánh Dấu Đã Gửi</button>
+          <button type="button" id="btn-save-copy-link" class="btn btn-success">📋 Tạo, Copy Link &amp; Đánh Dấu Đã Gửi</button>
+          <button type="button" id="btn-preview-live" class="btn">👁 Xem Thử</button>
         </div>
       </div>
 
-      <!-- Saved Guests Table -->
-      <div class="card">
+      <!-- DEDICATED SENT vs UNSENT MANAGER -->
+      <div class="card" id="guest-manager-card">
+        <div class="toolbar" style="margin-bottom: 12px;">
+          <h2 class="card-title" style="margin:0;">Danh Sách Quản Lý Thiệp Đã Tạo</h2>
+          <div class="action-row">
+            <button type="button" id="btn-export-pending-csv" class="btn btn-sm btn-amber">⬇ Excel Chưa Gửi</button>
+            <button type="button" id="btn-backup-json" class="btn btn-sm">💾 Sao lưu JSON</button>
+            <label class="btn btn-sm" style="margin:0;">
+              📂 Khôi phục
+              <input type="file" id="import-json-file" accept=".json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Dedicated Sub-Tabs: Chưa Gửi / Đã Gửi / Tất Cả -->
+        <div class="status-subtabs" role="tablist" aria-label="Lọc trạng thái gửi thiệp">
+          <button type="button" class="subtab-btn is-active" data-status="pending">
+            ⏳ Đã tạo — Chưa gửi
+            <span class="tab-pill-count" id="subtab-count-pending">0</span>
+          </button>
+          <button type="button" class="subtab-btn" data-status="sent">
+            ✅ Đã gửi cho khách
+            <span class="tab-pill-count" id="subtab-count-sent">0</span>
+          </button>
+          <button type="button" class="subtab-btn" data-status="all">
+            📑 Tất cả thiệp
+            <span class="tab-pill-count" id="subtab-count-all">0</span>
+          </button>
+        </div>
+
+        <!-- Filters -->
         <div class="toolbar">
           <div class="toolbar-left">
             <input type="search" id="search-guests" class="input" placeholder="Tìm tên khách hoặc ghi chú..." />
+            <select id="filter-card-type" class="select">
+              <option value="all">Cả 2 mẫu thiệp</option>
+              <option value="nha-trai">🔴 Thiệp Nhà Trai</option>
+              <option value="nha-gai">🌸 Thiệp Nhà Gái</option>
+            </select>
             <select id="filter-side" class="select">
               <option value="all">Tất cả nhóm</option>
               <option value="Nhà Trai">Nhà Trai</option>
@@ -475,18 +600,9 @@
               <option value="Bạn chung">Bạn chung</option>
               <option value="Đồng nghiệp">Đồng nghiệp</option>
             </select>
-            <select id="filter-status" class="select">
-              <option value="all">Tất cả trạng thái</option>
-              <option value="pending">Chưa gửi</option>
-              <option value="sent">Đã gửi</option>
-            </select>
           </div>
           <div class="action-row">
-            <button type="button" id="btn-backup-json" class="btn btn-sm">💾 Sao lưu JSON</button>
-            <label class="btn btn-sm" style="margin:0;">
-              📂 Khôi phục JSON
-              <input type="file" id="import-json-file" accept=".json" style="display:none;" />
-            </label>
+            <button type="button" id="btn-bulk-mark-sent" class="btn btn-sm btn-success">✓ Đánh dấu tất cả là Đã gửi</button>
           </div>
         </div>
 
@@ -494,25 +610,39 @@
           <table>
             <thead>
               <tr>
-                <th style="width:74px;">Đã gửi</th>
+                <th style="width:130px;">Trạng thái</th>
                 <th>Tên khách mời</th>
-                <th>Nhóm</th>
+                <th>Mẫu thiệp / Nhóm</th>
                 <th>Link riêng</th>
-                <th style="width:280px;">Thao tác nhanh</th>
+                <th style="width:310px;">Thao tác nhanh</th>
               </tr>
             </thead>
             <tbody id="guests-tbody"></tbody>
           </table>
         </div>
       </div>
+
+      <!-- Domain Setting (Collapsed cleanly at bottom) -->
+      <div class="card">
+        <details>
+          <summary style="cursor:pointer; font-weight:600; color:var(--gold); font-size:0.9rem;">
+            ⚙ Cài đặt đường dẫn thiệp gốc (Tự động nhận diện)
+          </summary>
+          <div class="field" style="margin-top:12px; margin-bottom:0;">
+            <label for="base-url-input">Link gốc của website thiệp cưới</label>
+            <input type="url" id="base-url-input" class="input" placeholder="https://anhphu-arc.github.io/thiep-cuoi/" />
+            <p class="hint-text">Mặc định tự động lấy đúng link https://anhphu-arc.github.io/thiep-cuoi/ khi mở trực tuyến.</p>
+          </div>
+        </details>
+      </div>
     </div>
 
     <!-- TAB 2: BATCH ADD -->
     <div id="tab-batch" class="tab-panel">
       <div class="card">
-        <h2 class="card-title">Thêm Nhanh Hàng Loạt Khách Mời</h2>
+        <h2 class="card-title">Tạo Hàng Loạt Thiệp (Lưu Vào Mục Chưa Gửi)</h2>
         <p class="hint-text" style="margin-bottom:14px;">
-          Dán danh sách tên khách mời vào ô dưới đây (<strong>mỗi dòng 1 tên</strong>). Hệ thống sẽ tự tạo link riêng và lưu toàn bộ vào danh sách!
+          Dán danh sách tên khách mời vào ô dưới đây (<strong>mỗi dòng 1 tên</strong>). Toàn bộ sẽ được tạo link riêng và đưa vào mục <strong>⏳ Đã tạo — Chưa gửi</strong> để bạn gửi dần từng người mà không lo sót!
         </p>
         <div class="grid-2">
           <div class="field">
@@ -544,7 +674,7 @@
           <label for="batch-names">Danh sách tên khách mời (mỗi dòng 1 người)</label>
           <textarea id="batch-names" class="textarea" rows="8" placeholder="Anh Tuấn & Gia đình&#10;Chị Hương&#10;Bạn Hoàng Minh&#10;Cô Chú Năm"></textarea>
         </div>
-        <button type="button" id="btn-batch-add" class="btn btn-primary">✦ Tạo Link &amp; Lưu Tất Cả</button>
+        <button type="button" id="btn-batch-add" class="btn btn-primary">✦ Tạo Toàn Bộ &amp; Lưu Vào Mục Chưa Gửi</button>
       </div>
     </div>
 

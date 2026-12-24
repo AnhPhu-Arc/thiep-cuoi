@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GUEST LINK GENERATOR & RSVP MANAGER — ANH PHÚ & THẢO NGUYÊN
+   GUEST LINK GENERATOR & SENT/UNSENT MANAGER — ANH PHÚ & THẢO NGUYÊN
    ========================================================================== */
 (function () {
   const CFG = window.WEDDING_CONFIG;
@@ -16,8 +16,13 @@
   const noteInput = document.getElementById("guest-note-input");
   const livePreview = document.getElementById("live-link-preview");
 
+  const searchInput = document.getElementById("search-guests");
+  const filterCardType = document.getElementById("filter-card-type");
+  const filterSide = document.getElementById("filter-side");
+
   let guests = loadGuests();
   let rsvps = [];
+  let activeStatusFilter = "pending"; // "pending" | "sent" | "all"
 
   /* Toast */
   let toastTimer;
@@ -29,7 +34,19 @@
     toastTimer = setTimeout(() => el.classList.remove("is-shown"), 2600);
   }
 
-  /* Default Base URL detection (clean root URL without index.html) */
+  /* Format short Vietnamese time */
+  function formatTime(iso) {
+    if (!iso) return "";
+    try {
+      const d = new Date(iso);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getHours())}:${pad(d.getMinutes())} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+    } catch {
+      return "";
+    }
+  }
+
+  /* Default Base URL detection */
   function detectDefaultBaseUrl() {
     const saved = localStorage.getItem(BASE_URL_KEY);
     if (saved) return saved;
@@ -48,8 +65,12 @@
     const rawBase = baseUrlInput.value.trim() || detectDefaultBaseUrl();
     const isNhaGai = guest.cardType === "nha-gai";
     try {
-      const baseNormalized = rawBase.endsWith("/") ? rawBase : rawBase.replace(/\/[^/]*\.html$/i, "/") ;
-      const targetUrl = isNhaGai ? new URL("nha-gai.html", baseNormalized) : new URL(baseNormalized);
+      const baseNormalized = rawBase.endsWith("/")
+        ? rawBase
+        : rawBase.replace(/\/[^/]*\.html$/i, "/");
+      const targetUrl = isNhaGai
+        ? new URL("nha-gai.html", baseNormalized)
+        : new URL(baseNormalized);
       targetUrl.searchParams.set("to", guest.name);
       if (guest.prefix && guest.prefix !== "Trân trọng kính mời") {
         targetUrl.searchParams.set("p", guest.prefix);
@@ -135,7 +156,14 @@
     } catch (_) {}
   }
 
-  function addGuest({ name, prefix, side, note, cardType }) {
+  function markGuestSent(guest, isSent) {
+    guest.sent = Boolean(isSent);
+    guest.sentAt = isSent ? new Date().toISOString() : "";
+    saveGuests();
+    renderGuestsTable();
+  }
+
+  function addGuest({ name, prefix, side, note, cardType, sent = false }) {
     const cleanName = name.trim();
     if (!cleanName) return null;
     const type = cardType || "nha-trai";
@@ -148,6 +176,10 @@
       existing.side = side;
       existing.note = note;
       existing.cardType = type;
+      if (sent) {
+        existing.sent = true;
+        existing.sentAt = new Date().toISOString();
+      }
       saveGuests();
       renderGuestsTable();
       return existing;
@@ -160,7 +192,8 @@
       prefix: prefix || "Trân trọng kính mời",
       side: side || (type === "nha-gai" ? "Nhà Gái" : "Nhà Trai"),
       note: (note || "").trim(),
-      sent: false,
+      sent: Boolean(sent),
+      sentAt: sent ? new Date().toISOString() : "",
       createdAt: new Date().toISOString()
     };
     guests.unshift(item);
@@ -217,27 +250,29 @@
     nameInput.focus();
   }
 
-  document.getElementById("btn-save-copy-link").addEventListener("click", () => {
+  /* Create Actions */
+  document.getElementById("btn-save-only").addEventListener("click", () => {
     const data = getFormGuest();
     if (!data) return;
-    const item = addGuest(data);
-    copyText(buildGuestLink(item), `Đã lưu & copy link cho ${item.name}!`);
+    const item = addGuest({ ...data, sent: false });
+    setStatusSubtab("pending");
+    showToast(`Đã tạo & lưu "${item.name}" vào mục Chưa gửi!`);
     clearSingleForm();
   });
 
   document.getElementById("btn-save-copy-msg").addEventListener("click", () => {
     const data = getFormGuest();
     if (!data) return;
-    const item = addGuest(data);
-    copyText(buildZaloMessage(item), `Đã lưu & copy tin nhắn Zalo cho ${item.name}!`);
+    const item = addGuest({ ...data, sent: true });
+    copyText(buildZaloMessage(item), `Đã copy tin Zalo & chuyển "${item.name}" sang Đã gửi!`);
     clearSingleForm();
   });
 
-  document.getElementById("btn-save-only").addEventListener("click", () => {
+  document.getElementById("btn-save-copy-link").addEventListener("click", () => {
     const data = getFormGuest();
     if (!data) return;
-    const item = addGuest(data);
-    showToast(`Đã lưu ${item.name} vào danh sách!`);
+    const item = addGuest({ ...data, sent: true });
+    copyText(buildGuestLink(item), `Đã copy link & chuyển "${item.name}" sang Đã gửi!`);
     clearSingleForm();
   });
 
@@ -247,7 +282,7 @@
     window.open(buildGuestLink(data), "_blank", "noopener");
   });
 
-  /* Batch Import */
+  /* Batch Import -> Always adds to Pending (Chưa gửi) */
   const batchCardTypeEl = document.getElementById("batch-card-type");
   if (batchCardTypeEl) {
     batchCardTypeEl.addEventListener("change", () => {
@@ -271,20 +306,78 @@
       return;
     }
 
-    lines.reverse().forEach((name) => addGuest({ name, cardType, prefix, side, note: "" }));
+    lines.reverse().forEach((name) =>
+      addGuest({ name, cardType, prefix, side, note: "", sent: false })
+    );
     document.getElementById("batch-names").value = "";
-    showToast(`Đã tạo link & lưu thành công ${lines.length} khách mời!`);
     switchTab("tab-create");
+    setStatusSubtab("pending");
+    showToast(`Đã tạo ${lines.length} thiệp mới trong mục Chưa gửi!`);
   });
 
-  /* Render Guests Table */
-  const searchInput = document.getElementById("search-guests");
-  const filterSide = document.getElementById("filter-side");
-  const filterStatus = document.getElementById("filter-status");
+  /* Subtabs (Chưa gửi / Đã gửi / Tất cả) */
+  function setStatusSubtab(status) {
+    activeStatusFilter = status;
+    document.querySelectorAll(".subtab-btn").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.status === status);
+    });
+    const bulkBtn = document.getElementById("btn-bulk-mark-sent");
+    if (bulkBtn) {
+      bulkBtn.style.display = status === "sent" ? "none" : "inline-flex";
+    }
+    renderGuestsTable();
+  }
 
-  [searchInput, filterSide, filterStatus].forEach((el) =>
+  document.querySelectorAll(".subtab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setStatusSubtab(btn.dataset.status));
+  });
+
+  /* Clickable Top Stat Cards -> Jump directly to the right view! */
+  document.getElementById("stat-card-all")?.addEventListener("click", () => {
+    switchTab("tab-create");
+    setStatusSubtab("all");
+    document.getElementById("guest-manager-card")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.getElementById("stat-card-pending")?.addEventListener("click", () => {
+    switchTab("tab-create");
+    setStatusSubtab("pending");
+    document.getElementById("guest-manager-card")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.getElementById("stat-card-sent")?.addEventListener("click", () => {
+    switchTab("tab-create");
+    setStatusSubtab("sent");
+    document.getElementById("guest-manager-card")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.getElementById("stat-card-rsvp")?.addEventListener("click", () => {
+    switchTab("tab-rsvp");
+  });
+
+  /* Filter & Render Guests Table */
+  [searchInput, filterCardType, filterSide].forEach((el) =>
     el.addEventListener("input", renderGuestsTable)
   );
+
+  function getFilteredGuests(overrideStatus) {
+    const q = searchInput.value.trim().toLowerCase();
+    const cType = filterCardType.value;
+    const side = filterSide.value;
+    const status = overrideStatus ?? activeStatusFilter;
+
+    return guests.filter((g) => {
+      const gType = g.cardType || "nha-trai";
+      if (cType !== "all" && gType !== cType) return false;
+      if (side !== "all" && g.side !== side) return false;
+      if (status === "sent" && !g.sent) return false;
+      if (status === "pending" && g.sent) return false;
+      if (q && !g.name.toLowerCase().includes(q) && !(g.note || "").toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }
 
   function escapeHtml(s) {
     return String(s || "")
@@ -296,48 +389,53 @@
 
   function renderGuestsTable() {
     const tbody = document.getElementById("guests-tbody");
-    const q = searchInput.value.trim().toLowerCase();
-    const side = filterSide.value;
-    const status = filterStatus.value;
-
-    const filtered = guests.filter((g) => {
-      if (side !== "all" && g.side !== side) return false;
-      if (status === "sent" && !g.sent) return false;
-      if (status === "pending" && g.sent) return false;
-      if (q && !g.name.toLowerCase().includes(q) && !(g.note || "").toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
+    const filtered = getFilteredGuests();
 
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Chưa có khách mời nào trong danh sách. Hãy nhập tên ở phía trên để tạo link!</td></tr>`;
+      const emptyMsg =
+        activeStatusFilter === "pending"
+          ? "Tuyệt vời! Không còn thiệp nào chưa gửi (hoặc bạn hãy nhập tên khách ở phía trên để tạo thiệp mới)."
+          : activeStatusFilter === "sent"
+          ? "Chưa có thiệp nào được đánh dấu Đã gửi. Bấm Copy Link / Copy Tin Zalo ở mục Chưa gửi để chuyển sang đây!"
+          : "Chưa có khách mời nào trong danh sách. Hãy nhập tên ở phía trên để tạo thiệp!";
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${emptyMsg}</td></tr>`;
       return;
     }
 
     tbody.innerHTML = filtered
       .map((g) => {
         const link = buildGuestLink(g);
+        const statusHtml = g.sent
+          ? `<span class="badge badge-yes">✅ Đã gửi</span>
+             <div class="meta-sub">${g.sentAt ? "Lúc " + formatTime(g.sentAt) : "Đã hoàn tất"}</div>`
+          : `<span class="badge badge-pending">⏳ Chưa gửi</span>
+             <div class="meta-sub">${g.createdAt ? "Tạo " + formatTime(g.createdAt) : "Chờ gửi"}</div>`;
+
+        const primaryActions = g.sent
+          ? `<button type="button" class="btn btn-sm" data-act="copy-msg">💬 Copy Lại Tin</button>
+             <button type="button" class="btn btn-sm" data-act="copy-link">📋 Copy Link</button>
+             <button type="button" class="btn btn-sm btn-amber" data-act="mark-pending">↩ Chưa gửi</button>`
+          : `<button type="button" class="btn btn-sm btn-primary" data-act="copy-msg">💬 Copy Tin &amp; Gửi</button>
+             <button type="button" class="btn btn-sm btn-success" data-act="copy-link">📋 Copy Link</button>
+             <button type="button" class="btn btn-sm" data-act="mark-sent" title="Đánh dấu đã gửi">✓ Đã gửi</button>`;
+
         return `
         <tr data-id="${g.id}">
-          <td>
-            <input type="checkbox" class="sent-checkbox" data-act="toggle-sent" ${g.sent ? "checked" : ""} title="Đánh dấu đã gửi" />
-          </td>
+          <td>${statusHtml}</td>
           <td>
             <strong>${escapeHtml(g.name)}</strong>
-            ${g.note ? `<div style="font-size:0.74rem; color:var(--muted);">${escapeHtml(g.note)}</div>` : ""}
+            ${g.note ? `<div class="meta-sub">${escapeHtml(g.note)}</div>` : ""}
           </td>
           <td>
             <span class="badge">${g.cardType === "nha-gai" ? "🌸 Nhà Gái 16/01" : "🔴 Nhà Trai 17/01"}</span>
-            <div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">${escapeHtml(g.side)}</div>
+            <div class="meta-sub">${escapeHtml(g.side)}</div>
           </td>
           <td><a class="link-mini" href="${escapeHtml(link)}" target="_blank" rel="noopener">${escapeHtml(link)}</a></td>
           <td>
             <div class="row-actions">
-              <button type="button" class="btn btn-sm btn-primary" data-act="copy-link">Copy Link</button>
-              <button type="button" class="btn btn-sm" data-act="copy-msg">Copy Tin Nhắn</button>
-              <a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="btn btn-sm">Xem</a>
-              <button type="button" class="btn btn-sm btn-danger" data-act="delete">Xóa</button>
+              ${primaryActions}
+              <a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="btn btn-sm">👁</a>
+              <button type="button" class="btn btn-sm btn-danger" data-act="delete" title="Xóa">✕</button>
             </div>
           </td>
         </tr>`;
@@ -354,19 +452,18 @@
     if (!guest) return;
 
     const act = btn.dataset.act;
-    if (act === "toggle-sent") {
-      guest.sent = btn.checked;
-      saveGuests();
+    if (act === "mark-sent") {
+      markGuestSent(guest, true);
+      showToast(`Đã chuyển "${guest.name}" sang mục Đã gửi ✅`);
+    } else if (act === "mark-pending") {
+      markGuestSent(guest, false);
+      showToast(`Đã đưa "${guest.name}" về mục Chưa gửi ⏳`);
     } else if (act === "copy-link") {
-      guest.sent = true;
-      saveGuests();
-      renderGuestsTable();
-      copyText(buildGuestLink(guest), `Đã copy link cho ${guest.name} (đã đánh dấu Đã gửi)`);
+      markGuestSent(guest, true);
+      copyText(buildGuestLink(guest), `Đã copy link & đánh dấu Đã gửi cho ${guest.name} ✅`);
     } else if (act === "copy-msg") {
-      guest.sent = true;
-      saveGuests();
-      renderGuestsTable();
-      copyText(buildZaloMessage(guest), `Đã copy tin nhắn Zalo cho ${guest.name}`);
+      markGuestSent(guest, true);
+      copyText(buildZaloMessage(guest), `Đã copy tin Zalo & đánh dấu Đã gửi cho ${guest.name} ✅`);
     } else if (act === "delete") {
       if (confirm(`Xóa "${guest.name}" khỏi danh sách?`)) {
         guests = guests.filter((g) => g.id !== id);
@@ -375,6 +472,24 @@
         showToast("Đã xóa khách mời.");
       }
     }
+  });
+
+  /* Bulk Mark Filtered Pending as Sent */
+  document.getElementById("btn-bulk-mark-sent")?.addEventListener("click", () => {
+    const pendingList = getFilteredGuests("pending");
+    if (!pendingList.length) {
+      showToast("Không có thiệp chưa gửi nào để đánh dấu.");
+      return;
+    }
+    if (!confirm(`Đánh dấu tất cả ${pendingList.length} thiệp đang lọc là Đã gửi?`)) return;
+    const now = new Date().toISOString();
+    pendingList.forEach((g) => {
+      g.sent = true;
+      g.sentAt = now;
+    });
+    saveGuests();
+    renderGuestsTable();
+    showToast(`Đã đánh dấu ${pendingList.length} thiệp là Đã gửi ✅`);
   });
 
   /* Backup & Restore JSON */
@@ -395,7 +510,7 @@
           guests = parsed;
           saveGuests();
           renderGuestsTable();
-          showToast(`Đã khôi phục ${guests.length} khách mời!`);
+          showToast(`Đã khôi phục ${guests.length} thiệp khách mời!`);
         }
       } catch {
         showToast("File JSON không hợp lệ!");
@@ -420,20 +535,44 @@
     URL.revokeObjectURL(url);
   }
 
-  document.getElementById("btn-export-guests-csv").addEventListener("click", () => {
-    const header = ["Tên khách mời", "Mẫu thiệp", "Lời mời", "Nhóm", "Đã gửi", "Ghi chú", "Link thiệp riêng"];
-    const rows = guests.map((g) => [
+  function exportGuestsCsv(list, filename) {
+    const header = [
+      "Tên khách mời",
+      "Mẫu thiệp",
+      "Lời mời",
+      "Nhóm",
+      "Trạng thái",
+      "Thời gian gửi",
+      "Ghi chú",
+      "Link thiệp riêng"
+    ];
+    const rows = list.map((g) => [
       g.name,
       g.cardType === "nha-gai" ? "Nhà Gái (16/01/2027)" : "Nhà Trai (17/01/2027)",
       g.prefix,
       g.side,
       g.sent ? "Đã gửi" : "Chưa gửi",
+      g.sentAt ? formatTime(g.sentAt) : "",
       g.note || "",
       buildGuestLink(g)
     ]);
     const csv = "\uFEFF" + [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
-    downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "danh-sach-khach-moi.csv");
-    showToast("Đã xuất file Excel (CSV)!");
+    downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8;" }), filename);
+  }
+
+  document.getElementById("btn-export-guests-csv").addEventListener("click", () => {
+    exportGuestsCsv(guests, "danh-sach-tat-ca-thiep.csv");
+    showToast("Đã xuất file Excel tất cả thiệp!");
+  });
+
+  document.getElementById("btn-export-pending-csv").addEventListener("click", () => {
+    const pending = guests.filter((g) => !g.sent);
+    if (!pending.length) {
+      showToast("Không còn thiệp nào chưa gửi!");
+      return;
+    }
+    exportGuestsCsv(pending, "danh-sach-thiep-chua-gui.csv");
+    showToast(`Đã xuất Excel ${pending.length} thiệp chưa gửi!`);
   });
 
   /* RSVP Tab */
@@ -519,11 +658,12 @@
     showToast("Đã xuất file Excel RSVP!");
   });
 
-  /* Stats */
+  /* Stats & Progress Bar */
   function updateStats() {
     const total = guests.length;
     const sent = guests.filter((g) => g.sent).length;
     const pending = total - sent;
+    const pct = total > 0 ? Math.round((sent / total) * 100) : 0;
     const attendingPeople = rsvps
       .filter((r) => r.attendance === "yes")
       .reduce((sum, r) => sum + (Number(r.guests) || 1), 0);
@@ -532,9 +672,24 @@
     document.getElementById("stat-sent-guests").textContent = sent;
     document.getElementById("stat-pending-guests").textContent = pending;
     document.getElementById("stat-rsvp-yes").textContent = attendingPeople;
+
+    document.getElementById("tab-count-total").textContent = total;
+    document.getElementById("tab-count-rsvp").textContent = rsvps.length;
+    document.getElementById("subtab-count-pending").textContent = pending;
+    document.getElementById("subtab-count-sent").textContent = sent;
+    document.getElementById("subtab-count-all").textContent = total;
+
+    const progressText = document.getElementById("progress-text");
+    const progressFill = document.getElementById("progress-fill");
+    if (progressText) {
+      progressText.textContent = `Đã gửi ${sent} / ${total} thiệp (${pct}%) · Còn lại ${pending} thiệp chưa gửi`;
+    }
+    if (progressFill) {
+      progressFill.style.width = `${pct}%`;
+    }
   }
 
-  /* Tabs */
+  /* Main Tabs */
   function switchTab(tabId) {
     document.querySelectorAll(".tab-btn").forEach((b) =>
       b.classList.toggle("is-active", b.dataset.tab === tabId)
@@ -549,7 +704,7 @@
   });
 
   /* Init */
-  renderGuestsTable();
+  setStatusSubtab("pending");
   loadRsvps();
   updateStats();
 })();
