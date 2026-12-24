@@ -6,8 +6,10 @@
   const GUESTS_KEY = "wedding_ap_tn_guest_list_v1";
   const BASE_URL_KEY = "wedding_ap_tn_base_url_v1";
   const LOCAL_RSVP_KEY = "wedding_ap_tn_rsvps_v1";
+  const LOCAL_RSVP_NHAGAI_KEY = "wedding_tn_ap_nhagai_rsvps_v1";
 
   const baseUrlInput = document.getElementById("base-url-input");
+  const cardTypeInput = document.getElementById("guest-card-type");
   const nameInput = document.getElementById("guest-name-input");
   const prefixInput = document.getElementById("guest-prefix-input");
   const sideInput = document.getElementById("guest-side-input");
@@ -44,16 +46,18 @@
 
   function buildGuestLink(guest) {
     const rawBase = baseUrlInput.value.trim() || detectDefaultBaseUrl();
+    const isNhaGai = guest.cardType === "nha-gai";
     try {
-      const url = new URL(rawBase);
-      url.searchParams.set("to", guest.name);
+      const baseNormalized = rawBase.endsWith("/") ? rawBase : rawBase.replace(/\/[^/]*\.html$/i, "/") ;
+      const targetUrl = isNhaGai ? new URL("nha-gai.html", baseNormalized) : new URL(baseNormalized);
+      targetUrl.searchParams.set("to", guest.name);
       if (guest.prefix && guest.prefix !== "Trân trọng kính mời") {
-        url.searchParams.set("p", guest.prefix);
+        targetUrl.searchParams.set("p", guest.prefix);
       }
       if (guest.side) {
-        url.searchParams.set("side", guest.side);
+        targetUrl.searchParams.set("side", guest.side);
       }
-      return url.toString();
+      return targetUrl.toString();
     } catch {
       const sep = rawBase.includes("?") ? "&" : "?";
       return `${rawBase}${sep}to=${encodeURIComponent(guest.name)}`;
@@ -62,12 +66,24 @@
 
   function buildZaloMessage(guest) {
     const link = buildGuestLink(guest);
+    if (guest.cardType === "nha-gai") {
+      return [
+        `${guest.prefix || "Trân trọng kính mời"} ${guest.name},`,
+        ``,
+        `Gia đình nhà gái & vợ chồng em (Thảo Nguyên & Anh Phú) xin gửi tấm thiệp cưới online và trân trọng kính mời ${guest.name} đến chung vui Lễ Vu Quy & Tiệc Cưới vào Thứ Bảy, ngày 16/01/2027 (09:00 làm lễ, 11:00 đón khách tại Tư gia, thôn An Vinh, xã Tân Lập, Lâm Đồng).`,
+        ``,
+        `Xem thiệp mời & bản đồ chỉ đường tại đây ạ:`,
+        link,
+        ``,
+        `Rất hân hạnh được đón tiếp ${guest.name}! 🌸`
+      ].join("\n");
+    }
     return [
       `${guest.prefix || "Trân trọng kính mời"} ${guest.name},`,
       ``,
-      `Vợ chồng em (Anh Phú & Thảo Nguyên) xin gửi tấm thiệp cưới online và trân trọng kính mời ${guest.name} đến chung vui Lễ Thành Hôn & Tiệc Cưới vào Chủ Nhật, ngày 17/01/2027 (09:00 làm lễ, 11:00 đón khách tại Tư gia, xã Tân Lập, Lâm Đồng).`,
+      `Vợ chồng em (Anh Phú & Thảo Nguyên) xin gửi tấm thiệp cưới online và trân trọng kính mời ${guest.name} đến chung vui Lễ Thành Hôn & Tiệc Cưới vào Chủ Nhật, ngày 17/01/2027 (09:00 làm lễ, 11:00 đón khách tại Tư gia, thôn Tà Mon, xã Tân Lập, Lâm Đồng).`,
       ``,
-      `Xem thiệp mời & bản đồ tại đây ạ:`,
+      `Xem thiệp mời & bản đồ chỉ đường tại đây ạ:`,
       link,
       ``,
       `Rất hân hạnh được đón tiếp ${guest.name}! ❤️`
@@ -119,15 +135,19 @@
     } catch (_) {}
   }
 
-  function addGuest({ name, prefix, side, note }) {
+  function addGuest({ name, prefix, side, note, cardType }) {
     const cleanName = name.trim();
     if (!cleanName) return null;
+    const type = cardType || "nha-trai";
 
-    const existing = guests.find((g) => g.name.toLowerCase() === cleanName.toLowerCase());
+    const existing = guests.find(
+      (g) => g.name.toLowerCase() === cleanName.toLowerCase() && (g.cardType || "nha-trai") === type
+    );
     if (existing) {
       existing.prefix = prefix;
       existing.side = side;
       existing.note = note;
+      existing.cardType = type;
       saveGuests();
       renderGuestsTable();
       return existing;
@@ -136,8 +156,9 @@
     const item = {
       id: "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       name: cleanName,
+      cardType: type,
       prefix: prefix || "Trân trọng kính mời",
-      side: side || "Nhà Trai",
+      side: side || (type === "nha-gai" ? "Nhà Gái" : "Nhà Trai"),
       note: (note || "").trim(),
       sent: false,
       createdAt: new Date().toISOString()
@@ -158,8 +179,16 @@
     }
     livePreview.textContent = buildGuestLink({
       name,
+      cardType: cardTypeInput ? cardTypeInput.value : "nha-trai",
       prefix: prefixInput.value,
       side: sideInput.value
+    });
+  }
+
+  if (cardTypeInput) {
+    cardTypeInput.addEventListener("change", () => {
+      sideInput.value = cardTypeInput.value === "nha-gai" ? "Nhà Gái" : "Nhà Trai";
+      updateLivePreview();
     });
   }
 
@@ -174,6 +203,7 @@
     }
     return {
       name,
+      cardType: cardTypeInput ? cardTypeInput.value : "nha-trai",
       prefix: prefixInput.value,
       side: sideInput.value,
       note: noteInput.value.trim()
@@ -218,8 +248,17 @@
   });
 
   /* Batch Import */
+  const batchCardTypeEl = document.getElementById("batch-card-type");
+  if (batchCardTypeEl) {
+    batchCardTypeEl.addEventListener("change", () => {
+      document.getElementById("batch-side").value =
+        batchCardTypeEl.value === "nha-gai" ? "Nhà Gái" : "Nhà Trai";
+    });
+  }
+
   document.getElementById("btn-batch-add").addEventListener("click", () => {
     const raw = document.getElementById("batch-names").value;
+    const cardType = batchCardTypeEl ? batchCardTypeEl.value : "nha-trai";
     const prefix = document.getElementById("batch-prefix").value;
     const side = document.getElementById("batch-side").value;
     const lines = raw
@@ -232,7 +271,7 @@
       return;
     }
 
-    lines.reverse().forEach((name) => addGuest({ name, prefix, side, note: "" }));
+    lines.reverse().forEach((name) => addGuest({ name, cardType, prefix, side, note: "" }));
     document.getElementById("batch-names").value = "";
     showToast(`Đã tạo link & lưu thành công ${lines.length} khách mời!`);
     switchTab("tab-create");
@@ -288,7 +327,10 @@
             <strong>${escapeHtml(g.name)}</strong>
             ${g.note ? `<div style="font-size:0.74rem; color:var(--muted);">${escapeHtml(g.note)}</div>` : ""}
           </td>
-          <td><span class="badge">${escapeHtml(g.side)}</span></td>
+          <td>
+            <span class="badge">${g.cardType === "nha-gai" ? "🌸 Nhà Gái 16/01" : "🔴 Nhà Trai 17/01"}</span>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">${escapeHtml(g.side)}</div>
+          </td>
           <td><a class="link-mini" href="${escapeHtml(link)}" target="_blank" rel="noopener">${escapeHtml(link)}</a></td>
           <td>
             <div class="row-actions">
@@ -379,9 +421,10 @@
   }
 
   document.getElementById("btn-export-guests-csv").addEventListener("click", () => {
-    const header = ["Tên khách mời", "Lời mời", "Nhóm", "Đã gửi", "Ghi chú", "Link thiệp riêng"];
+    const header = ["Tên khách mời", "Mẫu thiệp", "Lời mời", "Nhóm", "Đã gửi", "Ghi chú", "Link thiệp riêng"];
     const rows = guests.map((g) => [
       g.name,
+      g.cardType === "nha-gai" ? "Nhà Gái (16/01/2027)" : "Nhà Trai (17/01/2027)",
       g.prefix,
       g.side,
       g.sent ? "Đã gửi" : "Chưa gửi",
@@ -398,7 +441,9 @@
     const noteEl = document.getElementById("rsvp-source-note");
     let localItems = [];
     try {
-      localItems = JSON.parse(localStorage.getItem(LOCAL_RSVP_KEY) || "[]");
+      const groomList = JSON.parse(localStorage.getItem(LOCAL_RSVP_KEY) || "[]");
+      const brideList = JSON.parse(localStorage.getItem(LOCAL_RSVP_NHAGAI_KEY) || "[]");
+      localItems = [...brideList, ...groomList];
     } catch {}
 
     rsvps = localItems;

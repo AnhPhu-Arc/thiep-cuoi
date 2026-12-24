@@ -5,7 +5,8 @@
    ========================================================================== */
 (function () {
   const CFG = window.WEDDING_CONFIG;
-  const LOCAL_RSVP_KEY = "wedding_ap_tn_rsvps_v1";
+  const LOCAL_RSVP_KEY = CFG.storageKey || "wedding_ap_tn_rsvps_v1";
+  const IS_PASTEL = CFG.theme === "pastel-pink";
 
   /* ------------------------------------------------------------------------
      1. PERSONALIZED GUEST GREETING FROM URL (?to=...&p=...&side=...)
@@ -28,7 +29,9 @@
     });
 
     if (guestName) {
-      document.title = `Kính mời ${guestName} — Thiệp Cưới Anh Phú & Thảo Nguyên`;
+      document.title = IS_PASTEL
+        ? `Kính mời ${guestName} — Thiệp Vu Quy Thảo Nguyên & Anh Phú`
+        : `Kính mời ${guestName} — Thiệp Cưới Anh Phú & Thảo Nguyên`;
       const nameInput = document.getElementById("rsvp-name");
       if (nameInput) nameInput.value = guestName;
     }
@@ -449,14 +452,17 @@
     let html = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
     for (let i = 0; i < 4; i++) html += `<div class="cal-day"></div>`;
 
+    const weddingDay = Number(CFG.event.day) || 17;
+    const heartFill = IS_PASTEL ? "#d26d85" : "#f7dca3";
+
     for (let day = 1; day <= 31; day++) {
-      if (day === 17) {
+      if (day === weddingDay) {
         html += `
-          <div class="cal-day is-wedding-day" title="Ngày cưới 17/01/2027">
+          <div class="cal-day is-wedding-day" title="Ngày cưới ${weddingDay}/01/2027">
             <svg class="heart-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M18 32 C18 32 4 22.8 4 12.6 C4 7.8 7.8 4 12.4 4 C15.1 4 17.1 5.4 18 7.3 C18.9 5.4 20.9 4 23.6 4 C28.2 4 32 7.8 32 12.6 C32 22.8 18 32 18 32 Z" fill="#f7dca3"/>
+              <path d="M18 32 C18 32 4 22.8 4 12.6 C4 7.8 7.8 4 12.4 4 C15.1 4 17.1 5.4 18 7.3 C18.9 5.4 20.9 4 23.6 4 C28.2 4 32 7.8 32 12.6 C32 22.8 18 32 18 32 Z" fill="${heartFill}"/>
             </svg>
-            <span>17</span>
+            <span>${weddingDay}</span>
           </div>`;
       } else {
         html += `<div class="cal-day">${day}</div>`;
@@ -471,16 +477,18 @@
   const addCalendarBtn = document.getElementById("btn-add-calendar");
   if (addCalendarBtn) {
     addCalendarBtn.addEventListener("click", () => {
+      const ev = CFG.event;
+      const dayStr = String(ev.day || "17").padStart(2, "0");
       const icsContent = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
         "PRODID:-//Wedding//Anh Phu & Thao Nguyen//VI",
         "BEGIN:VEVENT",
-        "DTSTART:20270117T020000Z",
-        "DTEND:20270117T070000Z",
-        "SUMMARY:Lễ Thành Hôn & Tiệc Cưới — Anh Phú & Thảo Nguyên",
-        "DESCRIPTION:09:00 Lễ Thành Hôn | 11:00 Đón khách & Tiệc cưới tại Tư gia. Google Maps: https://maps.app.goo.gl/j5jzBXPAFWyhd1ZU7",
-        "LOCATION:Số 310, đường số 10, thôn Tà Mon, xã Tân Lập, Tỉnh Lâm Đồng",
+        `DTSTART:${ev.icsStartUTC || "20270117T020000Z"}`,
+        `DTEND:${ev.icsEndUTC || "20270117T070000Z"}`,
+        `SUMMARY:${ev.icsSummary || "Lễ Thành Hôn & Tiệc Cưới — Anh Phú & Thảo Nguyên"}`,
+        `DESCRIPTION:${ev.icsDescription || "09:00 Lễ Thành Hôn | 11:00 Đón khách & Tiệc cưới tại Tư gia. Google Maps: https://maps.app.goo.gl/j5jzBXPAFWyhd1ZU7"}`,
+        `LOCATION:${ev.venueAddress}`,
         "END:VEVENT",
         "END:VCALENDAR"
       ].join("\r\n");
@@ -489,12 +497,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "Le-Cuoi-Anh-Phu-Thao-Nguyen-17-01-2027.ics";
+      a.download = ev.icsFilename || "Le-Cuoi-Anh-Phu-Thao-Nguyen-17-01-2027.ics";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("Đã tải sự kiện lịch ngày 17/01/2027!");
+      showToast(`Đã tải sự kiện lịch ngày ${dayStr}/01/2027!`);
     });
   }
 
@@ -892,11 +900,12 @@
       }
 
       renderWishes([...getLocalRsvps(), ...CFG.defaultWishes]);
+      const dayLabel = `${String(CFG.event.day || "17").padStart(2, "0")}/${CFG.event.month || "01"}/${CFG.event.year || "2027"}`;
       feedback.className = "rsvp-feedback is-success";
       feedback.textContent =
         attendance === "yes"
-          ? `Cảm ơn ${name}! Gia đình đã ghi nhận xác nhận tham dự (${guests} người). Hẹn gặp bạn vào ngày 17/01/2027!`
-          : `Cảm ơn ${name} đã gửi lời chúc phúc ấm áp từ xa đến Anh Phú & Thảo Nguyên!`;
+          ? `Cảm ơn ${name}! Gia đình đã ghi nhận xác nhận tham dự (${guests} người). Hẹn gặp bạn vào ngày ${dayLabel}!`
+          : `Cảm ơn ${name} đã gửi lời chúc phúc ấm áp từ xa đến ${IS_PASTEL ? "Thảo Nguyên & Anh Phú" : "Anh Phú & Thảo Nguyên"}!`;
 
       document.getElementById("rsvp-message").value = "";
       submitBtn.disabled = false;
@@ -946,13 +955,15 @@
     let w = (canvas.width = window.innerWidth);
     let h = (canvas.height = window.innerHeight);
 
-    const particles = Array.from({ length: 30 }, () => ({
+    const particles = Array.from({ length: IS_PASTEL ? 24 : 30 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: Math.random() * 2.2 + 0.9,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: Math.random() * 0.48 + 0.18,
-      alpha: Math.random() * 0.55 + 0.2
+      r: IS_PASTEL ? Math.random() * 4.5 + 2.5 : Math.random() * 2.2 + 0.9,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: Math.random() * 0.52 + 0.22,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.02,
+      alpha: Math.random() * 0.45 + 0.22
     }));
 
     window.addEventListener("resize", () => {
@@ -965,17 +976,29 @@
       particles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
-        if (p.y > h + 10) {
-          p.y = -10;
+        p.rot += p.vrot;
+        if (p.y > h + 14) {
+          p.y = -14;
           p.x = Math.random() * w;
         }
-        if (p.x < -10) p.x = w + 10;
-        if (p.x > w + 10) p.x = -10;
+        if (p.x < -14) p.x = w + 14;
+        if (p.x > w + 14) p.x = -14;
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 216, 161, ${p.alpha})`;
-        ctx.fill();
+        if (IS_PASTEL) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(224, 146, 168, ${p.alpha})`;
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 216, 161, ${p.alpha})`;
+          ctx.fill();
+        }
       });
       requestAnimationFrame(tick);
     }

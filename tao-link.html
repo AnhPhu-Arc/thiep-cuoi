@@ -365,11 +365,12 @@
     <header class="topbar">
       <div class="brand">
         <h1>✦ Quản Lý Khách Mời &amp; Tạo Link Thiệp</h1>
-        <p>Thiệp cưới Trương Vũ Anh Phú &amp; Trần Thị Thảo Nguyên — 17/01/2027</p>
+        <p>Thiệp Nhà Trai (17/01/2027) &amp; Thiệp Nhà Gái (16/01/2027)</p>
       </div>
       <div class="top-actions">
-        <a href="index.html" target="_blank" class="btn">👁 Xem Thiệp Chính</a>
-        <button type="button" id="btn-export-guests-csv" class="btn">⬇ Xuất Excel Khách Mời</button>
+        <a href="index.html" target="_blank" class="btn">🔴 Thiệp Nhà Trai</a>
+        <a href="nha-gai.html" target="_blank" class="btn">🌸 Thiệp Nhà Gái</a>
+        <button type="button" id="btn-export-guests-csv" class="btn">⬇ Xuất Excel</button>
       </div>
     </header>
 
@@ -414,6 +415,13 @@
       <div class="card">
         <h2 class="card-title">Tạo Link Riêng Cho Khách Mời</h2>
         <div class="grid-2">
+          <div class="field">
+            <label for="guest-card-type">Chọn mẫu thiệp gửi *</label>
+            <select id="guest-card-type" class="select">
+              <option value="nha-trai">🔴 Thiệp Nhà Trai (17/01/2027 — Đỏ Luxury)</option>
+              <option value="nha-gai">🌸 Thiệp Nhà Gái (16/01/2027 — Hồng Pastel)</option>
+            </select>
+          </div>
           <div class="field">
             <label for="guest-name-input">Tên khách mời hiển thị trên thiệp *</label>
             <input type="text" id="guest-name-input" class="input" placeholder="VD: Anh Minh & Gia đình, Chị Lan, Bạn Huy..." />
@@ -507,6 +515,13 @@
           Dán danh sách tên khách mời vào ô dưới đây (<strong>mỗi dòng 1 tên</strong>). Hệ thống sẽ tự tạo link riêng và lưu toàn bộ vào danh sách!
         </p>
         <div class="grid-2">
+          <div class="field">
+            <label for="batch-card-type">Mẫu thiệp gửi</label>
+            <select id="batch-card-type" class="select">
+              <option value="nha-trai">🔴 Thiệp Nhà Trai (17/01/2027)</option>
+              <option value="nha-gai">🌸 Thiệp Nhà Gái (16/01/2027)</option>
+            </select>
+          </div>
           <div class="field">
             <label for="batch-prefix">Lời mời chung</label>
             <select id="batch-prefix" class="select">

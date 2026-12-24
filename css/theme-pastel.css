@@ -1,0 +1,426 @@
+/* ==========================================================================
+   THEME OVERRIDE: HỒNG PASTEL LUXURY & ROSE-GOLD (THIỆP NHÀ GÁI — LỄ VU QUY)
+   Trần Thị Thảo Nguyên & Trương Vũ Anh Phú — 16.01.2027
+   ========================================================================== */
+
+body.theme-pastel {
+  --gold-light: #7c2e43;
+  --gold-champagne: #a64a62;
+  --gold-main: #c26d83;
+  --gold-deep: #8e3a51;
+  --gold-border: rgba(196, 128, 146, 0.34);
+  --gold-border-strong: rgba(186, 108, 128, 0.58);
+
+  --text-light: #4a232e;
+  --text-muted: #7a4b58;
+
+  --shadow-luxury: 0 22px 54px rgba(154, 72, 95, 0.14);
+
+  color: var(--text-light);
+  background-color: #f9e9ee;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(246, 198, 212, 0.72), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(242, 184, 202, 0.52), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23c4788e' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M60 8 C72 22, 86 28, 112 60 C86 92, 72 98, 60 112 C48 98, 34 92, 8 60 C34 28, 48 22, 60 8 Z'/%3E%3Cpath d='M60 22 C68 34, 78 40, 98 60 C78 80, 68 86, 60 98 C52 86, 42 80, 22 60 C42 40, 52 34, 60 22 Z'/%3E%3Ccircle cx='60' cy='60' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Shimmering Rose-Gold Metallic Typography */
+body.theme-pastel .gold-text {
+  background: linear-gradient(
+    115deg,
+    #8c364d 0%,
+    #c96c84 26%,
+    #df9aa0 48%,
+    #a84660 72%,
+    #7b2b41 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Main Couture Blush-Silk Page Shell */
+body.theme-pastel .page-shell {
+  background: linear-gradient(180deg, rgba(255, 249, 251, 0.96) 0%, rgba(253, 240, 244, 0.97) 52%, rgba(255, 247, 250, 0.97) 100%);
+  box-shadow: 0 0 70px rgba(148, 66, 90, 0.18), inset 0 0 0 1px rgba(206, 142, 160, 0.28);
+}
+
+body.theme-pastel .section-block + .section-block {
+  border-top: 1px solid rgba(196, 128, 146, 0.22);
+}
+
+/* Opening Curtain — Blush Pearl & Rose-Gold */
+body.theme-pastel .opening-curtain {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(252, 225, 234, 0.96), rgba(244, 208, 220, 0.98)),
+    #f9e9ee;
+}
+
+body.theme-pastel .curtain-card {
+  background: linear-gradient(160deg, rgba(255, 251, 252, 0.98), rgba(252, 235, 241, 0.98));
+  border: 1px solid rgba(198, 122, 143, 0.58);
+  box-shadow: 0 28px 75px rgba(148, 66, 90, 0.22), inset 0 0 0 6px rgba(255, 247, 250, 0.9), inset 0 0 0 7px rgba(206, 134, 154, 0.34);
+}
+
+body.theme-pastel .curtain-songhy {
+  color: #b4536c;
+}
+
+body.theme-pastel .curtain-photo-frame {
+  background: linear-gradient(145deg, #f3c1ce, #c66f86, #f7d2dc);
+  box-shadow: 0 14px 32px rgba(154, 72, 95, 0.24);
+}
+
+body.theme-pastel .curtain-guest-box {
+  background: rgba(214, 130, 153, 0.1);
+  border: 1px solid rgba(196, 120, 142, 0.3);
+}
+
+body.theme-pastel .btn-open-card,
+body.theme-pastel .btn-gold-pill {
+  background: linear-gradient(135deg, #c25e77 0%, #e49aa9 48%, #b34d66 100%);
+  color: #fff9fb;
+  box-shadow: 0 10px 26px rgba(179, 77, 102, 0.34);
+}
+
+body.theme-pastel .btn-open-card:hover,
+body.theme-pastel .btn-gold-pill:hover {
+  box-shadow: 0 14px 32px rgba(179, 77, 102, 0.46);
+}
+
+body.theme-pastel .btn-outline-gold {
+  border-color: rgba(186, 104, 126, 0.55);
+  background: rgba(255, 250, 252, 0.78);
+  color: #8f3850;
+}
+
+body.theme-pastel .btn-outline-gold:hover {
+  background: rgba(235, 178, 194, 0.25);
+}
+
+/* Hero Section — Ethereal Pastel Sunset Overlay */
+body.theme-pastel .hero-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(96, 38, 55, 0.28) 0%,
+    rgba(96, 38, 55, 0.08) 36%,
+    rgba(252, 236, 241, 0.82) 73%,
+    rgba(255, 249, 251, 0.99) 100%
+  );
+}
+
+body.theme-pastel .hero-inner-frame {
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+body.theme-pastel .hero-top-badge {
+  background: rgba(255, 248, 250, 0.78);
+  border-color: rgba(196, 122, 144, 0.5);
+  color: #8d364e;
+}
+
+body.theme-pastel .hero-save-date {
+  color: #8f3850;
+  font-weight: 600;
+}
+
+body.theme-pastel .hero-couple-names {
+  filter: drop-shadow(0 2px 12px rgba(255, 250, 252, 0.85));
+}
+
+body.theme-pastel .hero-amp,
+body.theme-pastel .curtain-amp {
+  color: #b7556e;
+}
+
+body.theme-pastel .amp-hairline {
+  background: linear-gradient(90deg, transparent, rgba(183, 85, 110, 0.65), transparent);
+}
+
+body.theme-pastel .hero-date-pill {
+  color: #7c2e43;
+  border-color: rgba(186, 108, 128, 0.45);
+}
+
+body.theme-pastel .hero-guest-banner {
+  background: rgba(255, 250, 252, 0.86);
+  border-color: rgba(198, 126, 146, 0.42);
+  box-shadow: 0 10px 28px rgba(154, 72, 95, 0.12);
+}
+
+body.theme-pastel .hero-guest-banner strong {
+  color: #7c2e43;
+}
+
+body.theme-pastel .scroll-cue {
+  color: #8f3850;
+}
+
+/* Cards & Event Blocks */
+body.theme-pastel .event-card-block,
+body.theme-pastel .venue-card,
+body.theme-pastel .gift-trigger-card,
+body.theme-pastel .rsvp-card {
+  background: linear-gradient(175deg, rgba(255, 252, 253, 0.94), rgba(252, 236, 241, 0.92));
+  border: 1px solid rgba(198, 128, 148, 0.36);
+  box-shadow: 0 16px 40px rgba(154, 72, 95, 0.1);
+}
+
+body.theme-pastel .event-time-line,
+body.theme-pastel .date-month,
+body.theme-pastel .lunar-date-text,
+body.theme-pastel .venue-address {
+  color: #5b2937;
+}
+
+body.theme-pastel .date-vertical-bar {
+  background: linear-gradient(180deg, transparent, #c77288, transparent);
+}
+
+body.theme-pastel .countdown-item {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(198, 128, 148, 0.32);
+}
+
+body.theme-pastel .countdown-num {
+  color: #8c364d;
+}
+
+body.theme-pastel .cal-dow {
+  color: #a64a62;
+  border-bottom-color: rgba(198, 128, 148, 0.42);
+}
+
+body.theme-pastel .cal-day {
+  color: #592836;
+}
+
+body.theme-pastel .cal-day.is-wedding-day {
+  color: #fff9fb;
+}
+
+body.theme-pastel .cal-day.is-wedding-day .heart-svg {
+  filter: drop-shadow(0 0 10px rgba(210, 109, 133, 0.55));
+}
+
+body.theme-pastel .add-calendar-link {
+  color: #9e4159;
+  border-bottom-color: rgba(158, 65, 89, 0.55);
+}
+
+/* Map Frame */
+body.theme-pastel .map-embed-wrap {
+  background: #f5dde4;
+}
+
+/* Horizontal Love Story */
+body.theme-pastel .story-nav-bar {
+  background: rgba(255, 250, 252, 0.88);
+  border-color: rgba(198, 128, 148, 0.36);
+}
+
+body.theme-pastel .story-year-btn.is-active {
+  background: linear-gradient(135deg, #c25e77, #e49aa9, #b34d66);
+  color: #fff9fb;
+  box-shadow: 0 4px 14px rgba(179, 77, 102, 0.3);
+}
+
+body.theme-pastel .story-slide {
+  background: linear-gradient(160deg, rgba(255, 252, 253, 0.96), rgba(252, 236, 241, 0.96));
+  border-color: rgba(198, 128, 148, 0.38);
+  box-shadow: 0 14px 36px rgba(154, 72, 95, 0.12);
+}
+
+body.theme-pastel .story-date-badge {
+  background: rgba(255, 249, 251, 0.92);
+  color: #8c364d;
+  border-color: rgba(198, 126, 146, 0.55);
+}
+
+body.theme-pastel .circle-arrow-btn {
+  background: rgba(255, 250, 252, 0.92);
+  color: #8c364d;
+  border-color: rgba(198, 126, 146, 0.55);
+}
+
+/* Horizontal Album */
+body.theme-pastel .album-stage-wrap {
+  background: #f6dfe6;
+  border-color: rgba(198, 126, 146, 0.55);
+  box-shadow: 0 18px 44px rgba(154, 72, 95, 0.18);
+}
+
+body.theme-pastel .album-stage-overlay {
+  background: linear-gradient(180deg, transparent 58%, rgba(84, 30, 46, 0.78) 100%);
+}
+
+body.theme-pastel .album-stage-caption {
+  color: #fff6f8;
+}
+
+body.theme-pastel .album-stage-count {
+  background: rgba(255, 248, 250, 0.88);
+  color: #7c2e43;
+}
+
+body.theme-pastel .stage-nav-btn {
+  background: rgba(255, 248, 250, 0.84);
+  color: #7c2e43;
+}
+
+body.theme-pastel .gallery-thumb {
+  background: #f6dfe6;
+  border-color: rgba(198, 126, 146, 0.28);
+}
+
+body.theme-pastel .gallery-thumb.is-active {
+  border-color: #c25e77;
+  box-shadow: 0 0 14px rgba(194, 94, 119, 0.42);
+}
+
+/* Discreet Gift Box & Modal */
+body.theme-pastel .gift-box-icon {
+  background: radial-gradient(circle, rgba(226, 148, 168, 0.28), rgba(245, 206, 217, 0.12));
+  border-color: rgba(194, 108, 130, 0.52);
+}
+
+body.theme-pastel .gift-modal {
+  background: rgba(74, 28, 42, 0.72);
+}
+
+body.theme-pastel .gift-modal-card {
+  background: linear-gradient(160deg, #fffafb, #fcebf0);
+  border-color: rgba(198, 124, 145, 0.62);
+  box-shadow: 0 28px 70px rgba(74, 28, 42, 0.35);
+}
+
+body.theme-pastel .gift-modal-close {
+  background: rgba(255, 250, 252, 0.9);
+  color: #8c364d;
+}
+
+body.theme-pastel .bank-info-list {
+  background: rgba(214, 130, 153, 0.1);
+  border-color: rgba(198, 126, 146, 0.3);
+}
+
+body.theme-pastel .bank-row strong {
+  color: #7c2e43;
+}
+
+/* RSVP Form & Wishes */
+body.theme-pastel .form-input,
+body.theme-pastel .form-select,
+body.theme-pastel .form-textarea {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(198, 128, 148, 0.4);
+  color: #4a232e;
+}
+
+body.theme-pastel .form-input::placeholder,
+body.theme-pastel .form-textarea::placeholder {
+  color: rgba(122, 75, 88, 0.52);
+}
+
+body.theme-pastel .form-select option {
+  background: #fff8fa;
+  color: #4a232e;
+}
+
+body.theme-pastel .attendance-option span {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(198, 128, 148, 0.36);
+  color: #7a4b58;
+}
+
+body.theme-pastel .attendance-option input:checked + span {
+  border-color: #c25e77;
+  background: rgba(226, 148, 168, 0.22);
+  color: #7c2e43;
+}
+
+body.theme-pastel .rsvp-feedback.is-success {
+  background: rgba(46, 160, 67, 0.12);
+  border-color: rgba(46, 160, 67, 0.42);
+  color: #1f6b32;
+}
+
+body.theme-pastel .rsvp-feedback.is-error {
+  background: rgba(220, 53, 69, 0.1);
+  border-color: rgba(220, 53, 69, 0.42);
+  color: #9e2230;
+}
+
+body.theme-pastel .wish-item {
+  background: rgba(255, 252, 253, 0.92);
+  border-color: rgba(198, 128, 148, 0.3);
+}
+
+body.theme-pastel .wish-author {
+  color: #8c364d;
+}
+
+body.theme-pastel .wish-badge {
+  background: rgba(214, 130, 153, 0.18);
+  color: #8c364d;
+}
+
+/* Closing Section */
+body.theme-pastel .closing-overlay {
+  background: linear-gradient(180deg, rgba(255, 247, 250, 0.92) 0%, rgba(255, 245, 248, 0.18) 38%, rgba(252, 232, 239, 0.92) 84%, #fae8ee 100%);
+}
+
+body.theme-pastel .closing-thankyou {
+  color: #8c364d;
+}
+
+body.theme-pastel .closing-note {
+  color: #4a232e;
+}
+
+body.theme-pastel .closing-monogram {
+  color: #9e4159;
+}
+
+/* Floating Music Pill */
+body.theme-pastel .music-fab {
+  background: rgba(255, 250, 252, 0.94);
+  border-color: rgba(196, 120, 142, 0.55);
+  color: #7c2e43;
+  box-shadow: 0 10px 26px rgba(154, 72, 95, 0.22);
+}
+
+body.theme-pastel .music-disc {
+  background: linear-gradient(135deg, #c6627b, #f0b2c0, #a84862);
+  color: #fff9fb;
+}
+
+body.theme-pastel .music-title {
+  color: #7c2e43;
+}
+
+body.theme-pastel .music-status {
+  color: #9c4a60;
+}
+
+body.theme-pastel .toast {
+  background: linear-gradient(135deg, #c25e77, #de8b9d);
+  color: #fff9fb;
+}
+
+/* Lightbox stays refined dark-rose so wedding photos pop vividly */
+body.theme-pastel .lightbox {
+  background: rgba(42, 16, 25, 0.94);
+}
+body.theme-pastel .lightbox-close,
+body.theme-pastel .lightbox-nav {
+  background: rgba(255, 248, 250, 0.9);
+  color: #7c2e43;
+}
+body.theme-pastel .lightbox-caption {
+  color: #fce2e9;
+}
+body.theme-pastel .lightbox-counter {
+  color: rgba(252, 226, 233, 0.78);
+}
