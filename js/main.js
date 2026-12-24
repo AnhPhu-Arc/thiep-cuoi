@@ -290,16 +290,86 @@
   });
 
   /* ------------------------------------------------------------------------
-     4. OPENING CURTAIN INTERACTION
+     4. OPENING CURTAIN & CINEMATIC AUTO-SCROLL
+     Starts gliding smoothly down after opening card; pauses immediately
+     whenever the guest scrolls, touches, or interacts with any control.
      ------------------------------------------------------------------------ */
   const curtain = document.getElementById("opening-curtain");
   const openCardBtn = document.getElementById("btn-open-card");
+
+  let autoScrollActive = false;
+  let autoScrollRaf = null;
+  let autoScrollStartTimer = null;
+  let autoScrollY = 0;
+  let autoScrollLastTs = 0;
+
+  function stopAutoScroll() {
+    autoScrollActive = false;
+    clearTimeout(autoScrollStartTimer);
+    document.documentElement.style.scrollBehavior = "";
+    if (autoScrollRaf) {
+      cancelAnimationFrame(autoScrollRaf);
+      autoScrollRaf = null;
+    }
+  }
+
+  function startAutoScroll() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    stopAutoScroll();
+    autoScrollStartTimer = setTimeout(() => {
+      if (document.body.classList.contains("modal-locked")) return;
+      autoScrollActive = true;
+      autoScrollY = window.scrollY || window.pageYOffset || 0;
+      autoScrollLastTs = 0;
+      document.documentElement.style.scrollBehavior = "auto";
+
+      const speedPxPerSec = 48; // Gentle, romantic reading pace
+
+      function step(ts) {
+        if (!autoScrollActive) return;
+        if (document.body.classList.contains("modal-locked")) {
+          stopAutoScroll();
+          return;
+        }
+        if (!autoScrollLastTs) autoScrollLastTs = ts;
+        const dt = Math.min((ts - autoScrollLastTs) / 1000, 0.05);
+        autoScrollLastTs = ts;
+
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (autoScrollY >= maxScroll - 2) {
+          stopAutoScroll();
+          return;
+        }
+
+        autoScrollY = Math.min(maxScroll, autoScrollY + speedPxPerSec * dt);
+        window.scrollTo(0, autoScrollY);
+        autoScrollRaf = requestAnimationFrame(step);
+      }
+
+      autoScrollRaf = requestAnimationFrame(step);
+    }, 1800);
+  }
+
+  // Stop auto-scroll gracefully as soon as guest takes manual control
+  ["wheel", "touchstart", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, stopAutoScroll, { passive: true });
+  });
+  window.addEventListener(
+    "pointerdown",
+    (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest("#btn-open-card")) return;
+      if (ev.target && ev.target.closest && ev.target.closest("#music-fab")) return;
+      stopAutoScroll();
+    },
+    { passive: true }
+  );
 
   if (openCardBtn) {
     openCardBtn.addEventListener("click", () => {
       if (curtain) curtain.classList.add("is-opened");
       document.body.classList.remove("curtain-locked");
       playMusic(true);
+      startAutoScroll();
     });
   }
 
@@ -620,7 +690,6 @@
   }
 
   document.getElementById("btn-open-gift-modal")?.addEventListener("click", openGiftModal);
-  document.getElementById("quick-gift-fab")?.addEventListener("click", openGiftModal);
   document.getElementById("gift-modal-close")?.addEventListener("click", closeGiftModal);
 
   if (giftModal) {

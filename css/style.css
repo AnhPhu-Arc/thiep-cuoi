@@ -1940,22 +1940,6 @@ button {
 .music-title { display: block; font-size: 0.72rem; font-weight: 700; color: var(--gold-light); }
 .music-status { display: block; font-size: 0.64rem; color: var(--gold-champagne); opacity: 0.85; }
 
-.quick-gift-fab {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1px solid var(--gold-border-strong);
-  background: rgba(56, 6, 9, 0.92);
-  color: var(--gold-light);
-  display: grid;
-  place-items: center;
-  font-size: 1.15rem;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
-  transition: transform 0.2s ease;
-}
-
-.quick-gift-fab:hover { transform: scale(1.08); }
-
 /* In-viewport >=200x200 hidden YouTube audio host so Chrome/Safari/YouTube never throttle playback */
 .yt-audio-host {
   position: fixed;
